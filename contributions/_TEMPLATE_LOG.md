@@ -1,0 +1,1 @@
+../templates/contribution-log.md

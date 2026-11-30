@@ -50,7 +50,7 @@ Keep the items small enough that each one can be finished and pushed within a si
 - [x] Rewrite contribute and pr-status skills to orchestrate the workflows (REST fallbacks for gh)
 
 ## Phase 6: long-term learning
-- [ ] templates/contribution-log.md, contributions/_TEMPLATE_LOG.md, workflows/learn-from-contribution.md,
+- [x] templates/contribution-log.md, contributions/_TEMPLATE_LOG.md, workflows/learn-from-contribution.md,
       notes/README.md with engineering-learnings/ and patterns/
 - [ ] Migrate the ntfy CONTEXT.md, 1063.md and the getting-started note to the new formats without
       losing content; extract learnings

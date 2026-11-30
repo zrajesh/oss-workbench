@@ -31,8 +31,8 @@ None needed. Optionally a PR URL, `owner/repo#N`, or a repository to narrow the 
 5. **Silence:** after about two weeks (or the project's usual wait from CONTEXT.md), draft one short
    nudge, only if the log shows none was sent. Never a second one without the owner asking.
 6. **Record:** update each issue log's status line with today's date, what changed and what's next.
-   When a PR is merged or closed, record the outcome and the reason, and add durable lessons to
-   CONTEXT.md.
+   When a PR is merged or closed, record the outcome and the reason and follow
+   `workflows/learn-from-contribution.md`.
 
 ## Approval
 

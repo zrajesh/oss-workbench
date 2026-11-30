@@ -38,8 +38,9 @@ the newest open issue logs in `contributions/` and resume at the stage their sta
 | Prepare and publish the PR | `workflows/prepare-pr.md` | **Yes**: fork, push and PR creation, with the exact title and body |
 | Afterwards | `workflows/follow-up.md`, `workflows/handle-review.md` (or the `pr-status` skill) | **Yes** for every push, reply or nudge |
 
-Write each stage's report into `contributions/<owner>__<repo>/<N>.md` as you go, using the template the
-workflow names, and keep the status line at the top current. Commit the workbench (never `repos/`) with
+Start the issue log `contributions/<owner>__<repo>/<N>.md` from `templates/contribution-log.md`, write
+each stage's report into it as you go using the template the workflow names, and keep the status line
+at the top current. When the contribution ends, follow `workflows/learn-from-contribution.md`. Commit the workbench (never `repos/`) with
 a plain message like `ntfy: open PR for #1063` when a stage ends.
 
 ## Claude Code notes

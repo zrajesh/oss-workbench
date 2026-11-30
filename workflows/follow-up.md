@@ -40,8 +40,8 @@ silence, never more without a reason), P6 (report the real state).
    | Silent for about two weeks, or the project's usual wait in CONTEXT.md if longer | Draft one short nudge, and only if none was sent before. Skip it during announced freezes, releases or holidays |
    | Already nudged, still silent | Nothing, unless the owner asks. Suggest a later date to re-check or a decision to leave it |
    | Maintainer asked a question days ago and nobody answered | That's on us; answer it (approval required) |
-   | Merged | Record the outcome, then what was learned, in the issue log |
-   | Closed without merge | Read why. Record the real reason and the lesson. Don't argue or reopen unless the maintainer invited it |
+   | Merged | Record the outcome; go to [`learn-from-contribution.md`](learn-from-contribution.md) |
+   | Closed without merge | Read why. Record the real reason, then [`learn-from-contribution.md`](learn-from-contribution.md). Don't argue or reopen unless the maintainer invited it |
    | No longer worth pursuing (the owner decided, or the issue was fixed elsewhere) | Draft a short closing comment thanking the maintainer for their time and saying why; close the owner's own PR only with approval |
 
    Claimed issues with no PR yet: if the claim is older than about two weeks and work stalled, tell the

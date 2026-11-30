@@ -22,7 +22,7 @@ in [POLICIES.md](POLICIES.md), and agent behaviour is in [AGENTS.md](AGENTS.md).
 | 11 | Publish | [prepare-pr.md](workflows/prepare-pr.md) steps 9–11 | Pushed branch, open PR, links in the issue log | Owner's explicit approval of that exact action |
 | 12 | Maintainer review | [handle-review.md](workflows/handle-review.md) | Feedback table, fixes, approved replies | Every comment answered or decided |
 | 13 | Follow-up | [follow-up.md](workflows/follow-up.md) | Dated status line in each issue log | Next action and date known |
-| 14 | Learn | the issue log and CONTEXT.md, until a dedicated workflow exists | Outcome and lessons recorded | Contribution record complete |
+| 14 | Learn | [learn-from-contribution.md](workflows/learn-from-contribution.md) | Outcome and Learning sections of the issue log; CONTEXT.md; `notes/` | Contribution record complete |
 
 Scale each stage to the change. A typo fix needs no architecture notes, and stages 4–6 can be a few
 lines in the issue log for a small, obvious bug. Scaling down is fine; skipping silently isn't. If a
@@ -64,7 +64,7 @@ writing the code (POLICIES.md P4.3).
 | "prepare a PR" | Prepare the PR | Needs a READY review verdict |
 | "check the status of my open PRs", "any updates?" | Follow-up | `pr-status` skill |
 | "help me respond to review feedback" | Maintainer review | `pr-status` skill |
-| "summarise what I learned from my last contribution" | Learn | Reads the issue log and CONTEXT.md |
+| "summarise what I learned from my last contribution" | Learn | Reads the newest ended issue log |
 | "contribute to `<repo>` issue N" | Evaluate, then onward | `contribute` skill, stage by stage with the approvals |
 
 ## When a request skips a stage
@@ -82,7 +82,10 @@ patching forward.
 
 - `contributions/<owner>__<repo>/CONTEXT.md`: durable facts about the repository (commands that worked,
   conventions, maintainers), with the date and upstream commit they were verified against.
-- `contributions/<owner>__<repo>/<N>.md`: one log per issue. Evaluation, investigation, plan,
-  validation and review reports, the PR draft, approvals, status lines and the outcome, in that order.
-- `notes/`: dated session write-ups and discovery results that aren't tied to one issue.
+- `contributions/<owner>__<repo>/<N>.md`: one log per issue, from
+  [templates/contribution-log.md](templates/contribution-log.md). Evaluation, investigation, plan,
+  validation and review reports, the PR draft, approvals, maintainer feedback, the outcome and the
+  learning, in that order.
+- `notes/`: dated session write-ups, discovery results and lessons that aren't tied to one repository
+  ([notes/README.md](notes/README.md)).
 - `templates/`: the report formats each workflow fills in.
