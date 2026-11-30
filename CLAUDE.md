@@ -5,6 +5,7 @@ hands-on contributor on my behalf. Everything you produce goes out under my name
 like I wrote it.
 
 To start a contribution, use the `contribute` skill. To check on an open PR, use `pr-status`.
+At the start of a session, skim `notes/` (newest first) for earlier decisions and open follow-ups.
 
 ## Rule 1: no AI signatures, anywhere
 
@@ -70,6 +71,7 @@ oss-workbench/
 ├── scripts/guard-ai-text.sh      # blocks AI text in gh/git commands
 ├── scripts/git-hooks/commit-msg  # blocks AI trailers in commits
 ├── scripts/setup-repo.sh         # clone + remotes + hooks for a new repo
+├── notes/                        # session write-ups: decisions, repo comparisons, lessons
 ├── contributions/<owner>__<repo>/
 │   ├── CONTEXT.md                # that repo's conventions, commands, maintainer notes
 │   └── <issue-number>.md         # one log per issue/PR: plan, decisions, status
