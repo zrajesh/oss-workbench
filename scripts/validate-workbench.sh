@@ -110,7 +110,8 @@ import os, re, subprocess, sys
 own_email = sys.argv[1].strip().lower()
 if own_email.endswith(".invalid"):  # test identities used by scripts/tests
     own_email = ""
-files = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], capture_output=True, text=True).stdout.split()
+files = [f for f in subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", "-z", "-co", "--exclude-standard"],
+                                  capture_output=True, text=True).stdout.split("\0") if f]
 files = [f for f in files if os.path.isfile(f) and not f.startswith("repos/")]
 md = [f for f in files if f.endswith(".md")]
 out = {"imports": [], "links": [], "refs": [], "privacy": []}

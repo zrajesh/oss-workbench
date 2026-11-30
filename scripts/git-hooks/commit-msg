@@ -31,15 +31,19 @@ if [[ ! -r "$patterns" ]]; then
   exit 1
 fi
 
-# Drop git's comment lines, then remove approved disclosure text.
-body="$(grep -v '^#' "$msg_file" || true)"
+# Git discards everything from the scissors line down (commit -v, cleanup=scissors), so stop there.
+# Comment lines are checked too: with -m or -F git keeps them in the commit.
+body="$(awk '/^. -+ >8 -+$/ {exit} {print}' "$msg_file")"
+# Remove approved disclosure text. --local: the exception is per clone, never global (POLICIES.md P1).
 while IFS= read -r disclosure; do
   [[ -n "$disclosure" ]] && body="${body//"$disclosure"/}"
-done < <(git config --get-all oss-workbench.aiDisclosure 2>/dev/null || true)
+done < <(git config --local --get-all oss-workbench.aiDisclosure 2>/dev/null || true)
 
 while IFS= read -r p || [[ -n "$p" ]]; do
   [[ -z "$p" || "$p" == \#* ]] && continue
-  if printf '%s\n' "$body" | grep -Eiq -- "$p"; then
+  # A here-string, not a pipe: with pipefail, grep -q exiting early on a match in a large message
+  # would SIGPIPE the writer and turn the match into a pass.
+  if grep -Eiq -- "$p" <<<"$body"; then
     echo "commit-msg: blocked, message matches AI-branding pattern: $p" >&2
     echo "Remove it and commit again. If the project requires an AI disclosure, see POLICIES.md." >&2
     exit 1

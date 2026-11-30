@@ -133,13 +133,13 @@ case "$action" in
     fi
     if ours "$hook"; then
       run rm "$hook"
-      echo "removed: $hook"
+      [[ $dry -eq 1 ]] || echo "removed: $hook"
     else
       echo "not installed: $hook"
     fi
     if [[ -e "$local_hook" || -L "$local_hook" ]]; then
       run mv "$local_hook" "$hook"
-      echo "restored the original hook: $hook"
+      [[ $dry -eq 1 ]] || echo "restored the original hook: $hook"
     fi
     ;;
 esac

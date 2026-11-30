@@ -3,7 +3,8 @@
 #
 # Usage: scripts/validate-environment.sh
 #
-# Required (exit 1 if missing): bash 3.2+, git, python3 (the agent guard fails closed without it).
+# Required (exit 1 if missing): bash 3.2+, git, a working python3 (without it the agent guard blocks
+# git/gh publishing commands).
 # Recommended (warnings): gh installed and logged in, git identity set, no global core.hooksPath,
 # the .claude/skills symlink checked out as a symlink.
 set -uo pipefail
@@ -22,10 +23,13 @@ fi
 
 if command -v git >/dev/null 2>&1; then ok "$(git --version)"; else err "git is not installed"; fi
 
-if command -v python3 >/dev/null 2>&1; then
-  ok "python3 $(python3 -c 'import sys; print(sys.version.split()[0])')"
+if ! command -v python3 >/dev/null 2>&1; then
+  err "python3 is not installed; the agent guard blocks git/gh publishing commands without it"
+elif pyver="$(python3 -c 'import sys; print(sys.version.split()[0])' 2>/dev/null)"; then
+  ok "python3 $pyver"
 else
-  err "python3 is not installed; the agent guard blocks every git/gh publishing command without it"
+  # e.g. the macOS /usr/bin/python3 stub before the developer tools are installed
+  err "python3 is on PATH but doesn't run (on macOS: xcode-select --install); the agent guard blocks git/gh publishing commands until it does"
 fi
 
 if command -v gh >/dev/null 2>&1; then

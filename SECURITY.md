@@ -37,10 +37,17 @@ reported to the owner.
 
 ## A broken guard
 
-If `scripts/guard-ai-text.sh` breaks, every Bash command the agent runs is blocked, which is safe but
-stops work. `scripts/tests/test-guard.sh` runs in `validate-workbench.sh`; run it after any change to the
-guard or `scripts/ai-patterns.txt`. Without `python3` the guard fails closed for publishing commands and
-stays out of the way for everything else.
+How the guard fails, and what each case means:
+
+| Situation | Effect |
+|---|---|
+| `python3` missing, or present but not working (the macOS stub before developer tools are installed) | git/gh commands that look like they publish (commit, tag, notes, merge, pr, issue, api, release, gist) are blocked; everything else runs. `scripts/validate-environment.sh` reports it |
+| The pattern file is missing | Publishing commands are blocked |
+| `scripts/guard-ai-text.sh` itself missing or not executable | Claude Code treats the hook error as non-blocking, so commands run **unguarded**. The commit-msg hook in each clone still checks commits. `scripts/validate-workbench.sh` checks the script exists and is executable |
+| A bad edit to the guard that makes it exit 2 for everything | Every Bash command is blocked. Fix the file outside the agent, or revert it with git |
+
+`scripts/tests/test-guard.sh` runs in `validate-workbench.sh` and in CI on Linux and stock macOS; run
+it after any change to the guard or `scripts/ai-patterns.txt`, and make the change in a copy first.
 
 ## Reporting
 

@@ -17,7 +17,8 @@ The rebuild described in `build/BRIEF.md`. Details per phase in `build/PHASE_REP
 - **Guards.** `scripts/ai-patterns.txt` narrowed to branding (AI co-author trailers, "Generated with"
   lines, session links, robot emoji), so ordinary technical text mentioning AI products passes. A
   disclosure a project requires can be allowed per clone with `oss-workbench.aiDisclosure`. The agent
-  guard fails closed without python3 and also scans `gh api -F key=@file` bodies.
+  guard blocks publishing commands when python3 is missing or broken and also scans `gh api -F key=@file`
+  bodies.
 - **Scripts.** `setup-repo.sh` rewritten: accepts `owner/repo` or a URL, never renames or overwrites
   existing remotes, detects an existing fork over REST, reads identity from git config, has `--dry-run`. New
   `install-hooks.sh` (install, uninstall, status; respects `core.hooksPath`; keeps an existing hook as

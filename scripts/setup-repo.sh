@@ -71,6 +71,18 @@ url_slug() {
     awk -F/ 'NF>=2 {print tolower($(NF-1) "/" $NF)}'
 }
 lc() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+# "<host> <owner/repo>" from a remote URL, lower-cased. File URLs and plain paths have host "local".
+url_key() {
+  local u="$1" host
+  case "$u" in
+    file://*) host=local ;;
+    *://*) host="${u#*://}"; host="${host%%/*}"; host="${host##*@}"; host="${host%%:*}" ;;
+    /*|./*|../*) host=local ;;
+    *:*) host="${u%%:*}"; host="${host##*@}" ;;
+    *) host=local ;;
+  esac
+  printf '%s %s' "$(lc "$host")" "$(url_slug "$u")"
+}
 
 echo "repo: $owner/$repo"
 echo "clone: $dir"
@@ -81,7 +93,7 @@ if [[ -e "$dir" && ! -d "$dir/.git" && ! -f "$dir/.git" ]]; then
 fi
 if [[ ! -e "$dir" ]]; then
   run mkdir -p "$root/repos/$owner"
-  run git clone --origin upstream "$up_url" "$dir"
+  run git clone --origin upstream "$up_url" "$dir" || die "git clone of $up_url failed"
 else
   echo "reusing existing clone"
   if [[ -n "$(git -C "$dir" status --porcelain 2>/dev/null)" ]]; then
@@ -93,8 +105,8 @@ fi
 conflict=0
 if [[ -d "$dir" ]]; then
   if cur="$(git -C "$dir" remote get-url upstream 2>/dev/null)"; then
-    if [[ "$(url_slug "$cur")" != "$(lc "$owner/$repo")" ]]; then
-      echo "CONFLICT: remote 'upstream' is $cur, expected $owner/$repo. Left unchanged." >&2
+    if [[ "$(url_key "$cur")" != "$(url_key "$up_url")" ]]; then
+      echo "CONFLICT: remote 'upstream' is $cur, expected $up_url. Left unchanged." >&2
       conflict=1
     fi
   else
@@ -103,6 +115,9 @@ if [[ -d "$dir" ]]; then
       echo "note: 'origin' already points at upstream; adding 'upstream' too and leaving 'origin' as is"
     fi
     run git -C "$dir" remote add upstream "$up_url"
+    # Fetch so upstream/<default> exists to branch from, and record the default branch.
+    run git -C "$dir" fetch --quiet upstream || warn "couldn't fetch upstream; run 'git fetch upstream' in the clone"
+    run git -C "$dir" remote set-head upstream --auto >/dev/null 2>&1 || true
   fi
 fi
 
@@ -124,8 +139,8 @@ else
   if [[ "$(lc "$parent")" == "$(lc "$owner/$repo")" ]]; then
     fork_url="$base/$login/$repo.git"
     if cur="$(git -C "$dir" remote get-url fork 2>/dev/null)"; then
-      if [[ "$(url_slug "$cur")" != "$(lc "$login/$repo")" ]]; then
-        echo "CONFLICT: remote 'fork' is $cur, expected $login/$repo. Left unchanged." >&2
+      if [[ "$(url_key "$cur")" != "$(url_key "$fork_url")" ]]; then
+        echo "CONFLICT: remote 'fork' is $cur, expected $fork_url. Left unchanged." >&2
         conflict=1
       fi
     else

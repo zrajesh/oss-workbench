@@ -7,6 +7,10 @@ set -euo pipefail
 src_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+# Isolate git from the user's real config on every git version (GIT_CONFIG_GLOBAL needs git 2.32+;
+# HOME and XDG_CONFIG_HOME cover older ones).
+export HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/xdg"
+mkdir -p "$HOME" "$XDG_CONFIG_HOME"
 export GIT_CONFIG_GLOBAL="$tmp/gitconfig"   # isolate from the user's global core.hooksPath etc.
 : > "$GIT_CONFIG_GLOBAL"
 
@@ -132,6 +136,14 @@ check "non-repo exits 1" '[[ $(rc_of "$inst" install "$tmp/plain") -eq 1 ]]'
 nogit="$tmp/nogit"; mkdir -p "$nogit"
 for t in bash dirname sed cat; do ln -s "$(command -v "$t")" "$nogit/$t"; done
 check "missing git exits 1 with message" '[[ $(rc_of env PATH="$nogit" bash "$inst" install "$r") -eq 1 ]] && grep -q "git is not installed" "$tmp/out"'
+
+# dry-run uninstall changes nothing and doesn't claim it did
+r="$(newrepo dryuninstall)"
+"$inst" install "$r" >/dev/null 2>&1
+check "dry-run uninstall exits 0" '[[ $(rc_of "$inst" --dry-run uninstall "$r") -eq 0 ]]'
+check "dry-run uninstall says would" 'grep -q "^would: rm" "$tmp/out"'
+check "dry-run uninstall doesn't say removed" '! grep -q "^removed:" "$tmp/out"'
+check "dry-run uninstall leaves the hook" '"$inst" status "$r" | grep -q "^ACTIVE"'
 
 echo "test-hooks: $pass passed, $fail failed"
 [[ $fail -eq 0 ]]

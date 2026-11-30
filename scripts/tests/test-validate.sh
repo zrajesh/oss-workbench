@@ -7,6 +7,10 @@ set -euo pipefail
 src_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+# Isolate git from the user's real config on every git version (GIT_CONFIG_GLOBAL needs git 2.32+;
+# HOME and XDG_CONFIG_HOME cover older ones).
+export HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/xdg"
+mkdir -p "$HOME" "$XDG_CONFIG_HOME"
 export GIT_CONFIG_GLOBAL="$tmp/gitconfig"
 printf '[user]\n\tname = Test\n\temail = test@example.invalid\n' > "$GIT_CONFIG_GLOBAL"
 
@@ -39,6 +43,9 @@ expect_fail "missing referenced file" "$d" "missing referenced files"
 
 d="$(fresh email)"; echo "mail someone.real@""gmail.com" >> "$d/README.md"; git -C "$d" add README.md
 expect_fail "personal email" "$d" "personal email"
+
+d="$(fresh spacedname)"; mkdir -p "$d/notes"; echo "mail someone.real@""gmail.com" > "$d/notes/my notes.md"; git -C "$d" add "notes/my notes.md"
+expect_fail "personal email in a file name with spaces" "$d" "personal email"
 
 d="$(fresh gitemail)"; e="owner@""corp.example"; git -C "$d" config user.email "$e"; echo "$e" >> "$d/README.md"
 expect_fail "configured git email" "$d" "configured git user.email"

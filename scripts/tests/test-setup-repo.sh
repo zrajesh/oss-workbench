@@ -7,6 +7,10 @@ set -euo pipefail
 src_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+# Isolate git from the user's real config on every git version (GIT_CONFIG_GLOBAL needs git 2.32+;
+# HOME and XDG_CONFIG_HOME cover older ones).
+export HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/xdg"
+mkdir -p "$HOME" "$XDG_CONFIG_HOME"
 export GIT_CONFIG_GLOBAL="$tmp/gitconfig"
 printf '[user]\n\tname = Test User\n\temail = test@example.invalid\n[init]\n\tdefaultBranch = main\n' > "$GIT_CONFIG_GLOBAL"
 
@@ -95,6 +99,8 @@ g="$wb/repos/acme/gadget"
 check "origin clone exits 0" '[[ $(rc_of env FAKE_LOGIN=me "$setup" acme/gadget) -eq 0 ]]'
 check "origin kept" '[[ "$(git -C "$g" remote get-url origin)" == "file://$gh_root/acme/gadget.git" ]]'
 check "upstream added" 'git -C "$g" remote get-url upstream >/dev/null'
+check "upstream fetched" 'git -C "$g" rev-parse --verify -q upstream/main >/dev/null'
+check "upstream default branch known" 'out_has "upstream default branch: main"'
 check "origin note printed" 'out_has "already points at upstream"'
 check "no fork message" 'out_has "no fork of acme/gadget under me"'
 
@@ -103,6 +109,10 @@ git -C "$g" remote set-url upstream "file://$gh_root/other/widget.git"
 check "upstream conflict exits 4" '[[ $(rc_of env FAKE_LOGIN=me "$setup" acme/gadget) -eq 4 ]]'
 check "conflict reported" 'out_has "CONFLICT: remote '"'"'upstream'"'"'"'
 check "upstream not rewritten" '[[ "$(git -C "$g" remote get-url upstream)" == "file://$gh_root/other/widget.git" ]]'
+# same owner/repo on a different host is still a conflict
+git -C "$g" remote set-url upstream "https://gitlab.com/acme/gadget.git"
+check "other host is a conflict" '[[ $(rc_of env FAKE_LOGIN=me "$setup" acme/gadget) -eq 4 ]]'
+git -C "$g" remote set-url upstream "file://$gh_root/acme/gadget.git"
 
 # --- conflicting fork remote
 git -C "$c" remote set-url fork "file://$gh_root/other/widget.git"
