@@ -45,7 +45,7 @@ Keep the items small enough that each one can be finished and pushed within a si
 - [x] workflows/review-change.md, templates/review-report.md, review skill
 
 ## Phase 5: PR and maintainer collaboration
-- [ ] workflows/prepare-pr.md, handle-review.md, follow-up.md; templates/pr-description.md
+- [x] workflows/prepare-pr.md, handle-review.md, follow-up.md; templates/pr-description.md
 - [ ] CONTRIBUTING_WORKFLOW.md (lifecycle, gates, request-to-workflow routing)
 - [ ] Rewrite contribute and pr-status skills to orchestrate the workflows (REST fallbacks for gh)
 
