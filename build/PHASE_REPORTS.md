@@ -130,3 +130,32 @@ issue, not the author's conclusions.
 these workflows describe (tests written and watched failing before fixes, e.g. the `install-hooks.sh`
 spaced-path STALE bug found by `test-hooks.sh`). NOT RUN: the workflows on a real upstream
 contribution.
+
+## Phase 5: PR and maintainer collaboration (2026-11-30)
+
+**What changed:** `workflows/prepare-pr.md` and `templates/pr-description.md` (re-read the project's PR
+rules, compare with recently merged PRs, rebase, check commits, write title and body in the project's
+style, self-check against POLICIES.md P5, show the exact target, text and commands, publish only as
+approved), `workflows/handle-review.md` (collect reviews over REST, classify each comment as required
+correction, clarification, optional suggestion, alternative design, possible misunderstanding or bot
+output, fix and re-validate, approved replies), `workflows/follow-up.md` (status per PR, CI waiting on
+maintainer approval, one nudge after about two weeks, outcomes for merged, closed and abandoned PRs,
+stale claims), `CONTRIBUTING_WORKFLOW.md` (the lifecycle table with outputs and gates, the claim step,
+request-to-workflow routing, what to do when a request skips a stage), and rewritten `contribute` and
+`pr-status` skills that route to these workflows instead of carrying their own instructions.
+
+**Decisions:** claiming an issue has no workflow file of its own; it's a short section in
+`CONTRIBUTING_WORKFLOW.md` because it's five steps and sits between planning and implementation.
+The skills keep their names and triggers, so the owner's daily use doesn't change. They no longer
+hardcode the GitHub login (`gh api user --jq .login`). Workflows give REST calls, which work where
+GraphQL is refused, and the skills note that porcelain still works on the laptop. The link from
+`follow-up.md` to the learning workflow is added in Phase 6, when that file exists.
+
+**Validation:** PASSED `scripts/validate-workbench.sh` (all checks, all four test suites). PASSED
+`claude -p` with Claude Code 2.1.332 listed all five skills, including the rewritten `contribute` and
+`pr-status`, through the `.claude/skills` symlink. PASSED `gh api -X GET search/issues -f
+q='author:zrajesh type:pr state:open'` returned ntfy#2255. BLOCKED: the per-PR REST calls in
+`follow-up.md` (pulls, reviews, comments, check-runs, actions/runs) returned HTTP 403 because this
+cloud session's GitHub access is scoped to the workbench repo, and cross-fork `compare` is refused by
+the session proxy; they need a run on the owner's laptop. NOT RUN: an actual PR preparation or review
+reply end to end; that needs a real contribution and the owner's approval.

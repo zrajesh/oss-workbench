@@ -1,77 +1,67 @@
 ---
 name: contribute
-description: Take a GitHub repo link and an issue (number or URL) and carry the contribution from reading the repo to an open PR under Rajesh's name, following CLAUDE.md rules. Use when the user gives a repo and/or issue to work on, or asks to find an issue to fix.
+description: Carry an open source contribution through the whole lifecycle - evaluate the issue, set up and learn the repo, investigate, plan, claim, implement, validate, review, prepare the PR and publish it under the owner's name, with explicit approval before every public action. Use when the owner gives a repo and/or issue to work on ("contribute to owner/repo#N", "work on this issue", "implement the approved solution", "prepare a PR"), or asks to pick up where a contribution left off.
 ---
 
-# Contribute to an open source repo
+# Contribute to an open source repository
 
-Input: a repo (URL or `owner/repo`) and an issue (number or URL). If only a repo is given, find a few
-small, unclaimed issues that match what I'm after (default: backend) and let me pick.
+Follow `AGENTS.md` and `POLICIES.md`. The lifecycle, gates and routing are in
+`CONTRIBUTING_WORKFLOW.md`. This skill walks through the workflows in order; open each workflow file
+and follow it, don't work from memory.
 
-Follow CLAUDE.md throughout, especially Rule 1 (no AI signatures) and Rule 4 (confirm before public
-actions).
+## Inputs
 
-## 1. Set up the repo context
+A repository (`owner/repo` or URL) and an issue (number or URL). With only a repository, run
+`workflows/discover-issues.md` scoped to it and let the owner pick. With "continue" or no issue, read
+the newest open issue logs in `contributions/` and resume at the stage their status line names.
 
-```bash
-scripts/setup-repo.sh <owner>/<repo>
-```
+## First: where are we?
 
-This clones into `repos/<owner>/<repo>`, adds `upstream` and (once forked) `fork` remotes, installs
-the commit-msg guard, and creates `contributions/<owner>__<repo>/CONTEXT.md` from the template if it
-doesn't exist.
+1. Read `contributions/<owner>__<repo>/CONTEXT.md` and `<N>.md` if they exist, and the newest
+   `notes/`. Refresh stale context (`workflows/understand-repository.md`, section B).
+2. Find the furthest stage with its evidence recorded in the issue log, and continue from the next one.
+   Don't redo finished stages unless something upstream changed.
+3. If the owner's request starts later than the evidence allows (for example "prepare a PR" with no
+   review verdict), say which stage is missing and offer to do it now (`CONTRIBUTING_WORKFLOW.md`,
+   "When a request skips a stage").
 
-If CONTEXT.md already exists, read it before anything else. It has what earlier sessions learned
-about this repo.
+## The stages
 
-## 2. Learn the repo (first time only, then keep CONTEXT.md current)
+| Stage | Workflow | Approval needed |
+|---|---|---|
+| Evaluate | `workflows/evaluate-issue.md` | No |
+| Set up and assess the repo | `scripts/setup-repo.sh <owner/repo>` (try `--dry-run` first on a machine with existing clones), then `workflows/understand-repository.md` | No |
+| Investigate, architecture, plan | `workflows/investigate-issue.md`, `workflows/understand-architecture.md`, `workflows/plan-implementation.md` (or the `investigate` skill) | Owner picks between materially different approaches |
+| Claim | `CONTRIBUTING_WORKFLOW.md`, "Claiming an issue" | **Yes**: exact comment and issue |
+| Implement | `workflows/implement-change.md` | No (local commits) |
+| Validate and review | `workflows/validate-change.md`, `workflows/review-change.md` (or the `review` skill) | No |
+| Prepare and publish the PR | `workflows/prepare-pr.md` | **Yes**: fork, push and PR creation, with the exact title and body |
+| Afterwards | `workflows/follow-up.md`, `workflows/handle-review.md` (or the `pr-status` skill) | **Yes** for every push, reply or nudge |
 
-Fill in CONTEXT.md:
-- language and stack, and where the backend lives
-- build, test and lint commands that actually worked, plus any setup quirks
-- commit style (from `git log --no-merges -30 upstream/<default>`), with 2–3 real examples
-- PR conventions (template, title style, where `Fixes #` goes)
-- CONTRIBUTING rules, AI policy if any, CLA or DCO sign-off requirements
-- maintainer notes: who reviews, how fast, what they care about
+Write each stage's report into `contributions/<owner>__<repo>/<N>.md` as you go, using the template the
+workflow names, and keep the status line at the top current. Commit the workbench (never `repos/`) with
+a plain message like `ntfy: open PR for #1063` when a stage ends.
 
-## 3. Vet the issue
+## Claude Code notes
 
-- Read the issue and all its comments.
-- Search open and closed PRs for the issue number and key terms.
-- Check that it's still reproducible on the current default branch by reading the code.
-- If it's already claimed, already fixed, or bigger than it looks, stop and tell me.
+- **Identity:** before the first commit in a clone, check `git config user.name` and
+  `git config user.email` and stop if either isn't the owner's (POLICIES.md P2). The GitHub login is
+  `gh api user --jq .login`; don't assume it.
+- **Guards:** the PreToolUse hook scans `git` and `gh` commands and their body files; the commit-msg
+  hook scans commits in each clone (`scripts/install-hooks.sh status <clone>`). If one blocks, fix the
+  text. Never use `--no-verify` or route the text around the guard.
+- **Required AI disclosure** in the target repo: stop and tell the owner the exact requirement and
+  where it's written (POLICIES.md P1).
+- **`gh` porcelain** (`gh pr`, `gh issue`, `gh search`) needs GraphQL. Where it's refused, use the
+  `gh api` REST calls given in the workflows, for example
+  `gh api repos/<owner>/<repo>/issues/<n>/comments -F body=@<file>` to comment and
+  `gh api -X POST repos/<owner>/<repo>/forks` to fork.
+- **Second opinions:** for an independent review, start a subagent with only the issue, the diff and
+  the tests, not your conclusions.
 
-Create `contributions/<owner>__<repo>/<issue>.md` with the issue link, your understanding of the
-problem, and the planned fix.
+## Stop conditions
 
-## 4. Claim it (public, so confirm first)
-
-Draft a short, human comment, then show it to me. Post it only after I say go:
-`gh issue comment <n> -R <owner>/<repo> --body-file <file>`
-
-## 5. Fix it
-
-- Branch from the latest upstream default branch, using the repo's branch naming if it has one,
-  otherwise `fix-<short-topic>`.
-- Make the smallest change that fixes the problem, in the surrounding code's style.
-- Add tests that fail without the fix. Prove it by reverting only the fix and running them.
-- Run the relevant test suites and lint. Record any failures that also happen on unmodified main.
-
-## 6. Commit
-
-- Use `git config user.name` and `user.email`, which must be zrajesh.
-- Write the message in this repo's style, as recorded in CONTEXT.md. No AI trailers; the hook
-  enforces this.
-
-## 7. Push and open the PR (public, so confirm first)
-
-- Show me the PR title and description, written per CLAUDE.md Rule 2 and the repo's template.
-- Once I approve: `gh repo fork <owner>/<repo> --clone=false` if there's no fork yet, then
-  `git push -u fork <branch>`, then
-  `gh pr create -R <owner>/<repo> --head zrajesh:<branch> --title ... --body-file ...`
-
-## 8. Record it
-
-Update `<issue>.md` with the PR link, the branch and a status line. Update CONTEXT.md with anything
-new you learned. Commit and push the workbench itself, without the clones in `repos/`, using a plain
-message like `ntfy: open PR for #1063`.
+Any workflow's stop condition, plus: the issue was claimed or fixed by someone else since evaluation;
+a required disclosure, CLA or approach decision only the owner can make; scope much larger than the
+evaluation assumed. Stop, record why in the issue log, and tell the owner. "Don't contribute" is a valid
+result.
