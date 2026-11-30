@@ -1,6 +1,6 @@
 # Build progress
 
-Status: IN PROGRESS
+Status: DONE
 
 The first run turns Phase 0 into `build/PLAN.md` and may split later phases into finer items here.
 Keep the items small enough that each one can be finished and pushed within a single run.
@@ -58,7 +58,8 @@ Keep the items small enough that each one can be finished and pushed within a si
 ## Phase 7: polish
 - [x] README rewrite, SECURITY.md threat model, CHANGELOG.md, adapters/codex only if useful
 - [x] Full validation: all tests, validate-workbench.sh, link and reference checks, privacy scan
-- [ ] FINAL_REPORT.md, then the finishing steps in RUNBOOK.md
+- [x] FINAL_REPORT.md, then the finishing steps in RUNBOOK.md
 
 ## Run log
 <!-- One line per run: UTC date, items finished, anything half-done. -->
+- 2026-11-30 19:28–20:00 UTC: finished Phase 5 (prepare-pr, handle-review, follow-up, CONTRIBUTING_WORKFLOW.md, contribute and pr-status rewrites), Phase 6 (contribution log, learning workflow, notes structure, ntfy migration) and Phase 7 (README, SECURITY.md, CHANGELOG.md, full validation, FINAL_REPORT.md). Status set to DONE.
