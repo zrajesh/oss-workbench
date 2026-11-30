@@ -92,3 +92,22 @@ own cadence and on whether outside PRs get merged.
 
 **Risks:** the rubric's bands are judgment aids. Their usefulness shows only over several real
 evaluations, so recalibrate after the next few.
+
+## Phase 3: engineering investigation (2026-11-30)
+
+**What changed:** `workflows/investigate-issue.md` and `templates/issue-investigation.md` (reported,
+reproduced, root cause and unknowns kept separate; an ownership statement; stop when already fixed or
+the evidence is insufficient), `workflows/understand-architecture.md` and
+`templates/architecture-notes.md` (scaled to the change; backend, frontend, database and AI
+checklists), `workflows/plan-implementation.md` and `templates/implementation-plan.md` (alternatives,
+files, tests, compatibility, out of scope, when the owner or maintainer must agree), and the
+`investigate` skill.
+
+**Decisions:** investigation, architecture notes and plan all go into the one issue log rather than
+separate files, so a contribution's history stays in one place. The skill routes requests to workflows
+and enforces their order; it holds no methodology of its own.
+
+**Validation:** PASSED `scripts/validate-workbench.sh` (skill front matter, links, references). The
+investigation steps were exercised informally in the Phase 2 dry run (ntfy#1602: code path and Go
+stdlib cause verified). NOT RUN: a full investigation of a new issue end to end; that needs a real
+contribution.
