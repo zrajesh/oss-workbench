@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Rejects commit messages that carry AI signatures or co-author trailers.
+# setup-repo.sh installs a wrapper at <clone>/.git/hooks/commit-msg that calls this file.
+# If the repo already had a commit-msg hook, it's kept as commit-msg.local and chained.
+set -euo pipefail
+
+msg_file="$1"
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+patterns="$here/../ai-patterns.txt"
+
+body="$(grep -v '^#' "$msg_file" || true)"
+while IFS= read -r p; do
+  [[ -z "$p" || "$p" == \#* ]] && continue
+  if printf '%s\n' "$body" | grep -Eiq -- "$p"; then
+    echo "commit-msg: blocked, message matches AI-signature pattern: $p" >&2
+    echo "Remove it and commit again. (oss-workbench rule 1)" >&2
+    exit 1
+  fi
+done < "$patterns"
+
+# Run the repo's own hook too, so we don't silently disable project checks.
+repo_hook="$(git rev-parse --git-dir)/hooks/commit-msg.local"
+if [[ -x "$repo_hook" ]]; then
+  exec "$repo_hook" "$@"
+fi

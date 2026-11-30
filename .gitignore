@@ -1,0 +1,4 @@
+# Clones of upstream projects live here locally and are never pushed to this repo.
+/repos/
+.DS_Store
+.claude/settings.local.json
