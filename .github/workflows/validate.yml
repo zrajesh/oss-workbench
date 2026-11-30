@@ -1,0 +1,53 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux
+            os: ubuntu-latest
+            path_prefix: ""
+          # Stock macOS tools first on PATH: /bin/bash 3.2 and BSD sed, grep, find, mktemp, stat.
+          - name: macos-stock-bash
+            os: macos-latest
+            path_prefix: "/bin:/usr/bin:"
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tool versions
+        run: |
+          export PATH="${{ matrix.path_prefix }}$PATH"
+          bash --version | head -1
+          git --version
+          python3 --version
+          command -v sed grep find mktemp stat
+      - name: Script tests
+        run: |
+          export PATH="${{ matrix.path_prefix }}$PATH"
+          bash scripts/tests/run-all.sh
+      - name: Workbench self-check
+        run: |
+          export PATH="${{ matrix.path_prefix }}$PATH"
+          bash scripts/validate-workbench.sh --no-tests
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: |
+          shellcheck --version | head -2
+          shellcheck -S warning scripts/*.sh scripts/git-hooks/commit-msg
+          # The tests assert on variables inside eval'd strings, which SC2034 can't see.
+          shellcheck -S warning -e SC2034 scripts/tests/*.sh

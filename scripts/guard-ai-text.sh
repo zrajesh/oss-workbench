@@ -18,7 +18,8 @@ set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export GUARD_PATTERNS="$here/ai-patterns.txt"
-export GUARD_ROOT="$(cd "$here/.." && pwd)"
+GUARD_ROOT="$(cd "$here/.." && pwd)"
+export GUARD_ROOT
 
 input="$(cat)"
 
