@@ -50,6 +50,20 @@ while IFS= read -r p || [[ -n "$p" ]]; do
   fi
 done < "$patterns"
 
+# The author and committer must be the owner, never an AI tool's identity (POLICIES.md P1, P2).
+for who in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+  ident="$(git var "$who" 2>/dev/null | sed -E 's/ [0-9]+ [-+][0-9]{4}$//' || true)"
+  [[ -n "$ident" ]] || continue
+  while IFS= read -r p || [[ -n "$p" ]]; do
+    [[ -z "$p" || "$p" == \#* ]] && continue
+    if grep -Eiq -- "$p" <<<"$ident"; then
+      echo "commit-msg: blocked, the commit identity looks like an AI tool: $ident" >&2
+      echo "Set the owner's identity with git config user.name and user.email (POLICIES.md P2)." >&2
+      exit 1
+    fi
+  done < "$patterns"
+done
+
 # Run the repository's own hook too, so project checks aren't silently disabled.
 hook_dir="$(git rev-parse --git-path hooks)"
 repo_hook="$hook_dir/commit-msg.local"

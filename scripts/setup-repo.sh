@@ -132,11 +132,22 @@ if [[ -z "$login" ]]; then
 elif [[ "$(lc "$login")" == "$(lc "$owner")" ]]; then
   echo "note: you own $owner/$repo; no fork remote needed"
 else
-  parent=""
-  if command -v gh >/dev/null 2>&1; then
-    parent="$(gh api "repos/$login/$repo" --jq 'select(.fork) | .parent.full_name' 2>/dev/null || true)"
+  parent=""; fork_err=""
+  if ! command -v gh >/dev/null 2>&1; then
+    fork_err="gh is not installed"
+  elif ! out="$(gh api "repos/$login/$repo" --jq 'select(.fork) | .parent.full_name' 2>&1)"; then
+    # 404 means there's no such repository, so no fork. Anything else (auth, rate limit, network) means
+    # we don't know, and saying "no fork yet" would mislead.
+    if [[ "$out" != *"HTTP 404"* ]]; then
+      fork_err="$(printf '%s\n' "$out" | grep -o 'gh: .*' | tail -1 | cut -c1-200 || true)"
+      [[ -n "$fork_err" ]] || fork_err="gh api failed"
+    fi
+  else
+    parent="$out"
   fi
-  if [[ "$(lc "$parent")" == "$(lc "$owner/$repo")" ]]; then
+  if [[ -n "$fork_err" ]]; then
+    warn "couldn't check whether $login/$repo is a fork ($fork_err); skipped the fork remote"
+  elif [[ "$(lc "$parent")" == "$(lc "$owner/$repo")" ]]; then
     fork_url="$base/$login/$repo.git"
     if cur="$(git -C "$dir" remote get-url fork 2>/dev/null)"; then
       if [[ "$(url_key "$cur")" != "$(url_key "$fork_url")" ]]; then

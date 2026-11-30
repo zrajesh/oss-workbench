@@ -190,6 +190,16 @@ hexpect allow "approved disclosure" $'Fix x\n\nAssisted-by: Claude (reviewed and
 hexpect block "other branding next to disclosure" $'Fix x\n\nAssisted-by: Claude (reviewed and tested by the author)\nCo-Authored-By: Claude'
 git -C "$h" config --unset-all oss-workbench.aiDisclosure
 
+# an AI tool's identity as author or committer is blocked
+git -C "$h" config user.email "noreply@anthropic.com"
+hexpect block "AI noreply address as author" "Fix x"
+git -C "$h" config user.email "test@example.invalid"
+set +e; (cd "$h" && GIT_COMMITTER_EMAIL="noreply@openai.com" git commit -q --allow-empty -m "Fix x") >/dev/null 2>&1; rc=$?; set -e
+[[ $rc -ne 0 ]] && ok || bad "hook: AI noreply address as committer should be blocked"
+git -C "$h" config user.name "Claude Dubois"; git -C "$h" config user.email "claude@dubois.example"
+hexpect allow "human named Claude as author" "Fix x"
+git -C "$h" config user.name "Test"; git -C "$h" config user.email "test@example.invalid"
+
 # chained local hook runs and its failure propagates
 printf '#!/usr/bin/env bash\ngrep -q "LOCALOK" "$1"\n' > "$h/.git/hooks/commit-msg.local"
 chmod +x "$h/.git/hooks/commit-msg.local"

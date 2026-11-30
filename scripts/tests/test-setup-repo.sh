@@ -38,7 +38,11 @@ bin="$tmp/bin"; mkdir -p "$bin"
 cat > "$bin/gh" <<'EOF'
 #!/usr/bin/env bash
 if [[ "$1 $2" == "api user" ]]; then [[ -n "${FAKE_LOGIN:-}" ]] && echo "$FAKE_LOGIN" && exit 0; exit 1; fi
-if [[ "$1" == "api" && "$2" == repos/* ]]; then [[ -n "${FAKE_PARENT:-}" ]] && echo "$FAKE_PARENT"; exit 0; fi
+if [[ "$1" == "api" && "$2" == repos/* ]]; then
+  if [[ -n "${FAKE_API_ERROR:-}" ]]; then echo "gh: $FAKE_API_ERROR" >&2; exit 1; fi
+  if [[ -n "${FAKE_PARENT:-}" ]]; then echo "$FAKE_PARENT"; exit 0; fi
+  echo '{"message":"Not Found"}'; echo "gh: Not Found (HTTP 404)" >&2; exit 1
+fi
 exit 1
 EOF
 chmod +x "$bin/gh"
@@ -66,6 +70,10 @@ check "unknown option exits 1" '[[ $(rc_of "$setup" --frob acme/widget) -eq 1 ]]
 check "dry run exits 0" '[[ $(rc_of env FAKE_LOGIN=me FAKE_PARENT=acme/widget "$setup" --dry-run acme/widget) -eq 0 ]]'
 check "dry run prints clone" 'out_has "would: git clone --origin upstream"'
 check "dry run says nothing changed" 'out_has "dry run: nothing was changed"'
+# an API error isn't reported as "no fork yet"
+check "api error exits 0" '[[ $(rc_of env FAKE_LOGIN=me FAKE_API_ERROR="Bad credentials (HTTP 401)" "$setup" --dry-run acme/widget) -eq 0 ]]'
+check "api error warns" 'out_has "couldn.t check whether me/widget is a fork"'
+check "api error doesn't claim no fork" '! out_has "no fork of acme/widget"'
 check "dry run made no clone" '[[ ! -e "$wb/repos/acme/widget" ]]'
 check "dry run made no context" '[[ ! -e "$wb/contributions/acme__widget" ]]'
 
