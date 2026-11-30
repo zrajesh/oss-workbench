@@ -1,11 +1,27 @@
-# Extended regex patterns (case-insensitive) that must never appear in commits, PRs or comments.
-# One per line. Blank lines and lines starting with # are ignored.
-co-authored-by:.*(claude|anthropic|copilot|gemini|openai|chatgpt|gpt-|cursor|codex|devin|aider|windsurf|codeium|tabnine|llm)
-noreply@anthropic\.com
-(generated|written|created|assisted|authored) (with|by|using) .*(claude|anthropic|copilot|gemini|chatgpt|openai|gpt|cursor|codex|\bai\b|llm)
-claude code
-claude\.(ai|com)
-\banthropic\b
+# AI branding and attribution patterns, shared by scripts/guard-ai-text.sh and
+# scripts/git-hooks/commit-msg. See POLICIES.md for what this is and isn't for.
+#
+# Format: one case-insensitive extended regex per line. Blank lines and lines starting with # are
+# ignored. Patterns must work in both grep -E and Python re: no \b, \d, lookarounds or inline flags.
+#
+# Only branding goes here: tool signatures, co-author trailers for AI tools, "generated with" lines,
+# session links. Ordinary technical words (a product name, "AI-generated" as a feature) are NOT
+# blocked, because commits and PRs legitimately talk about AI features and integrations.
+#
+# A disclosure that a target repository requires is allowed through an exact-text, per-clone exception
+# (git config oss-workbench.aiDisclosure), never by editing this file. See POLICIES.md.
+
+# Co-author and similar trailers naming an AI tool or vendor
+(co-authored|assisted|generated|written|helped)-by:.*(claude|anthropic|copilot|gemini|openai|chatgpt|gpt-|cursor|codex|devin|aider|windsurf|codeium|tabnine|llm)
+# Vendor noreply addresses used in AI trailers
+noreply@(anthropic|openai)\.com
+# "Generated with X" / "Written by an AI" style signatures
+(generated|written|created|authored|assisted|produced) (with|by|using|via) \[?(claude|anthropic|copilot|gemini|chatgpt|openai|gpt|codex|devin|aider|windsurf|an ai|ai([^a-z]|$)|llm)
+# Session-link trailers and links back to AI tool sessions
+claude-session:
+claude\.ai/code
+chatgpt\.com/(share|c)/
+# Robot emoji signature
 🤖
-ai[- ]generated
-as an ai
+# Boilerplate that only an assistant writes
+as an ai (language )?model

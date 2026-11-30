@@ -1,25 +1,54 @@
 #!/usr/bin/env bash
-# Rejects commit messages that carry AI signatures or co-author trailers.
-# setup-repo.sh installs a wrapper at <clone>/.git/hooks/commit-msg that calls this file.
-# If the repo already had a commit-msg hook, it's kept as commit-msg.local and chained.
+# Rejects commit messages that carry AI branding (see scripts/ai-patterns.txt and POLICIES.md).
+#
+# scripts/install-hooks.sh installs a small wrapper in the clone's hook directory that execs this
+# file. If the clone already had a commit-msg hook, it is kept as commit-msg.local and run after the
+# check, so project hooks keep working.
+#
+# Required disclosure: if the target repository requires an AI-use disclosure, the owner approves the
+# exact wording and records it with
+#   git config --local --add oss-workbench.aiDisclosure "<exact text>"
+# That exact text (case-sensitive) is removed before matching. Nothing else is exempted.
+#
+# Needs bash and grep only. Works with BSD and GNU grep.
 set -euo pipefail
 
-msg_file="$1"
-here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+msg_file="${1:?usage: commit-msg <message-file>}"
+
+# Resolve this script's real directory without readlink -f (not on older macOS).
+src="${BASH_SOURCE[0]}"
+while [[ -L "$src" ]]; do
+  dir="$(cd -P "$(dirname "$src")" && pwd)"
+  src="$(readlink "$src")"
+  [[ "$src" == /* ]] || src="$dir/$src"
+done
+here="$(cd -P "$(dirname "$src")" && pwd)"
 patterns="$here/../ai-patterns.txt"
 
+if [[ ! -r "$patterns" ]]; then
+  echo "commit-msg: blocked, pattern file not found: $patterns" >&2
+  echo "The oss-workbench checkout may have moved. Re-run scripts/install-hooks.sh in this clone." >&2
+  exit 1
+fi
+
+# Drop git's comment lines, then remove approved disclosure text.
 body="$(grep -v '^#' "$msg_file" || true)"
-while IFS= read -r p; do
+while IFS= read -r disclosure; do
+  [[ -n "$disclosure" ]] && body="${body//"$disclosure"/}"
+done < <(git config --get-all oss-workbench.aiDisclosure 2>/dev/null || true)
+
+while IFS= read -r p || [[ -n "$p" ]]; do
   [[ -z "$p" || "$p" == \#* ]] && continue
   if printf '%s\n' "$body" | grep -Eiq -- "$p"; then
-    echo "commit-msg: blocked, message matches AI-signature pattern: $p" >&2
-    echo "Remove it and commit again. (oss-workbench rule 1)" >&2
+    echo "commit-msg: blocked, message matches AI-branding pattern: $p" >&2
+    echo "Remove it and commit again. If the project requires an AI disclosure, see POLICIES.md." >&2
     exit 1
   fi
 done < "$patterns"
 
-# Run the repo's own hook too, so we don't silently disable project checks.
-repo_hook="$(git rev-parse --git-dir)/hooks/commit-msg.local"
+# Run the repository's own hook too, so project checks aren't silently disabled.
+hook_dir="$(git rev-parse --git-path hooks)"
+repo_hook="$hook_dir/commit-msg.local"
 if [[ -x "$repo_hook" ]]; then
   exec "$repo_hook" "$@"
 fi

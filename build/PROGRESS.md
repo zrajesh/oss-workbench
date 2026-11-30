@@ -11,7 +11,7 @@ Keep the items small enough that each one can be finished and pushed within a si
 - [x] Refine the item lists for phases 1–7 below to match the plan
 
 ## Phase 1: foundation and safety
-- [ ] AI guard: branding-only patterns, fail closed without python3, per-clone disclosure exception
+- [x] AI guard: branding-only patterns, fail closed without python3, per-clone disclosure exception
       (`oss-workbench.aiDisclosure`), `scripts/tests/test-guard.sh` covering both guards
 - [ ] POLICIES.md (rules moved from CLAUDE.md), AGENTS.md (canonical), slim CLAUDE.md that imports
       AGENTS.md (remove the hardcoded email); `build/QUESTIONS.md` started
