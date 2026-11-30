@@ -95,23 +95,28 @@ Start `claude` in the workbench and ask in plain words:
 
 ## Validation report
 
-Run on 2026-11-30 in the Linux cloud sandbox (bash 5.2.21, git 2.43.0, python3 3.11.18, gh 2.89.0,
-Claude Code 2.1.332).
+First run on 2026-11-30 in the Linux cloud sandbox (bash 5.2.21, git 2.43.0, python3 3.11.18, gh
+2.89.0, Claude Code 2.1.332), then again after the v2.1 hardening (CHANGELOG.md), which followed two
+independent reviews (one of the scripts, one of the workflows; 14 and 18 findings, all fixed) and the
+first macOS runs.
 
 | Check | Status | Evidence |
 |---|---|---|
-| `scripts/tests/run-all.sh` | PASSED | test-guard 50 passed, test-hooks 45 passed, test-setup-repo 61 passed, test-validate 14 passed, 0 failed |
-| `scripts/validate-workbench.sh` | PASSED | required files (21), skills symlink, 5 skills well-formed, settings.json guard wired, `bash -n` on 11 scripts, exec bits, .gitignore, no tracked clones, CLAUDE.md imports, Markdown links, path references, privacy scan, tests; "all checks passed", exit 0 |
+| `scripts/tests/run-all.sh` (Linux sandbox) | PASSED | test-guard 86, test-hooks 49, test-setup-repo 67, test-validate 15; 0 failed |
+| CI on Linux (GitHub Actions `ubuntu-latest`) | PASSED | `.github/workflows/validate.yml`: all script tests and `validate-workbench.sh` |
+| CI on macOS with stock `/bin/bash` 3.2.57 and BSD tools | PASSED | Same suite with `/bin:/usr/bin` first on PATH. The first macOS run failed (bash 3.2 couldn't parse `validate-workbench.sh`); fixed and re-run |
+| shellcheck 0.11 at warning level | PASSED | All scripts clean; tests clean apart from SC2034 on variables used inside `eval` strings. Also runs in CI |
+| `scripts/validate-workbench.sh` | PASSED | All checks, exit 0 |
 | `scripts/validate-environment.sh` | PASSED | 0 errors, 0 warnings |
 | Skills load through the symlink | PASSED | `claude -p` listed contribute, discover, investigate, pr-status, review |
-| Live agent guard | PASSED | A Bash command containing an AI co-author trailer was blocked by the PreToolUse hook before running |
-| Discovery and evaluation on real data | PASSED | `notes/discovery-2026-11-30.md`: found a hard stop on ntfy#1981 that the first session missed; root cause of #1602 verified in code |
-| Follow-up REST calls | PASSED in part | `search/issues` found ntfy PR #2255 |
-| Per-repository `gh api` calls (pulls, reviews, check-runs, timelines) | BLOCKED | HTTP 403: this session's GitHub access is scoped to the workbench repository; cross-fork compare refused by the proxy |
-| `setup-repo.sh` against real GitHub | NOT RUN | Tests use local bare repositories and a stub `gh` |
-| macOS, Windows | NOT RUN | Only Linux available |
-| shellcheck | NOT RUN | Not installed in the sandbox |
-| A full contribution with the v2 workflows | NOT RUN | Needs a real issue and the owner's approvals |
+| Live agent guard | PASSED | Blocked real Bash commands in this session containing branded text, before and after the v2.1 guard went live |
+| commit-msg hook in a real clone | PASSED | In `repos/binwiederhier/ntfy`, a commit under the sandbox's AI-tool noreply identity was refused; no commit was created |
+| `setup-repo.sh` against real GitHub | PASSED | Cloned ntfy, installed the hook, found the default branch, reused the existing CONTEXT.md, exit 0. The fork check was refused by this sandbox and reported as a warning rather than "no fork" |
+| Every read-only `gh api` call in the workflows | PASSED | `scripts/check-github-api.sh` in GitHub Actions against ntfy PR #2255 (`.github/workflows/github-api.yml`, also weekly). Locally the per-repository calls are refused by this sandbox's scope |
+| Discovery and evaluation on real data | PASSED | `notes/discovery-2026-11-30.md` |
+| Claude Code loading skills on macOS | NOT RUN | Needs Claude Code with a login on a Mac; git checks the symlink out correctly there (CI) |
+| Windows | NOT SUPPORTED | Skills rely on a symlink; see adapters/claude/README.md |
+| Publishing steps (claim, fork, push, PR, replies) with the v2 workflows | NOT RUN | Public actions need the owner's approval of each one; they'll first run on the next real contribution |
 
 Existing functionality: `contribute` and `pr-status` keep their names and triggers; `setup-repo.sh
 <owner>/<repo>` keeps its interface; `.claude/settings.json` and the guard paths are unchanged; the ntfy
@@ -119,27 +124,25 @@ records were migrated with every fact kept (checked with `git diff` for removed 
 
 ## Known limitations
 
-- Untested on macOS, which is the owner's main machine. The scripts avoid GNU-only flags, but bash 3.2
-  and BSD tools haven't been exercised. Windows without symlink support won't load the skills.
-- The guards see literal command text and named body files only, so they catch accidents, not
-  deliberate workarounds, and the narrower patterns let through anything not listed.
-- The evaluation rubric's weights haven't been calibrated against real outcomes yet.
-- The workflows are documents an agent follows; nothing enforces the stage gates mechanically.
-- Per-repository REST calls in the workflows were written from the GitHub API documentation and the
-  sandbox couldn't run them; the first real `pr-status` run on the laptop is their real test.
+These are design limits, not open defects:
 
-Given the untested macOS path and the lack of a full contribution cycle, I wouldn't call this
-production-ready yet. It's ready for daily use with those checks done first.
+- The guards see the command text and the files a command names, so text built at run time (variables,
+  command substitution, an editor) can slip past the agent guard; the commit-msg hook still checks
+  commits. They catch accidents, not deliberate workarounds.
+- The evaluation rubric's weights are a judgment aid; recalibrate them after a few real outcomes.
+- The workflows are documents an agent follows; the gates are enforced by the agent and the approval
+  points, not by code.
+- The publishing steps have been checked command by command (REST calls in CI, guard tests on PR body
+  files) but not yet end to end on a real PR under v2.
 
 ## Recommended next improvements
 
-1. On the laptop: run `scripts/validate-environment.sh`, `scripts/validate-workbench.sh` and
-   `scripts/tests/run-all.sh` under macOS bash and fix anything BSD-specific.
+1. On the laptop: run `scripts/validate-environment.sh` once (it checks python3 actually runs, which
+   matters for the macOS stub) and ask Claude Code to list its skills.
 2. Run `pr-status` on ntfy PR #2255 to exercise the REST calls for real; it's due a check around
    2026-12-14 anyway.
 3. Take one new issue through the whole lifecycle (ntfy#1602 is the evaluated candidate) and adjust the
    workflows where they were too heavy or missed something.
 4. After three or four evaluations with known outcomes, recalibrate the rubric weights.
-5. Add shellcheck to the validation when it's available, and consider a CI workflow on this repository
-   that runs `validate-workbench.sh` on push.
+5. Keep CI green: it runs on every push to main.
 6. Review the decisions in [QUESTIONS.md](QUESTIONS.md).

@@ -105,21 +105,26 @@ the exact wording, and it's allowed in that clone only. See [POLICIES.md](POLICI
 ```bash
 scripts/validate-workbench.sh        # files, skills wiring, settings, syntax, links, references, privacy scan, tests
 scripts/tests/run-all.sh             # just the script tests
+scripts/check-github-api.sh          # the gh api calls the workflows use, against a real PR (read-only)
 ```
+
+CI (`.github/workflows/`) runs the tests on Linux and macOS and shellcheck on every push, and the
+`gh api` check weekly.
 
 Run it before pushing changes to the workbench itself.
 
 ## Limitations
 
-- Scripts are tested on Linux bash. macOS is the main target but hasn't been tested by the suite; the
-  scripts avoid GNU-only flags. Windows without symlink support won't load the Claude skills.
+- CI runs every script test on Linux and on macOS with the stock bash 3.2 and BSD tools. Windows isn't
+  supported: the Claude skills load through a symlink.
 - `gh` porcelain needs GraphQL. Workflows give REST (`gh api`) equivalents for environments that refuse
   GraphQL.
 - The evaluation rubric's weights are a judgment aid that needs recalibrating against real outcomes.
 - The guards check literal command text and named body files. They catch accidents, not deliberate
   workarounds, and they can't judge whether a message is true.
-- The workflows have been exercised on one real contribution (ntfy#1063, PR #2255) and dry runs, not yet
-  on a full cycle from discovery to merge.
+- The publishing steps of the v2 workflows (claim, fork, push, PR, review replies) have been checked
+  command by command but will first run end to end on the next real contribution, with your approval
+  at each step.
 
 ## Security and privacy
 

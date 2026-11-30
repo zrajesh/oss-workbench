@@ -64,3 +64,4 @@ Keep the items small enough that each one can be finished and pushed within a si
 <!-- One line per run: UTC date, items finished, anything half-done. -->
 - 2026-11-30 19:28–20:00 UTC: finished Phase 5 (prepare-pr, handle-review, follow-up, CONTRIBUTING_WORKFLOW.md, contribute and pr-status rewrites), Phase 6 (contribution log, learning workflow, notes structure, ntfy migration) and Phase 7 (README, SECURITY.md, CHANGELOG.md, full validation, FINAL_REPORT.md). Status set to DONE.
 - 2026-11-30 20:00 UTC: opened https://github.com/zrajesh/oss-workbench/issues/1 (Workbench v2 build finished).
+- 2026-11-30 (owner-requested hardening): independent script and workflow reviews (14 and 18 findings) all fixed with tests; CI added on Linux and stock macOS bash 3.2 plus shellcheck; gh api calls verified in Actions; setup-repo.sh run against real GitHub; commit-msg hook now blocks AI tool identities. See CHANGELOG.md v2.1 and FINAL_REPORT.md.
