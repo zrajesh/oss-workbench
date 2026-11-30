@@ -1,58 +1,184 @@
 #!/usr/bin/env bash
-# Usage: scripts/setup-repo.sh <owner/repo | https://github.com/owner/repo[...]>
-# Clones the repo into repos/<owner>/<repo> (or reuses it), sets remotes, installs the commit guard,
-# checks git identity, and creates contributions/<owner>__<repo>/CONTEXT.md from the template.
+# Prepare a local clone for contributing.
+#
+# Usage: scripts/setup-repo.sh [--dry-run] [--login <github-login>] <owner/repo | GitHub URL>
+#        scripts/setup-repo.sh --parse <owner/repo | GitHub URL>     (print owner/repo and exit)
+#
+# Accepts owner/repo, https://github.com/owner/repo[.git][/anything], or git@github.com:owner/repo.git.
+#
+# What it does, all local (POLICIES.md P3: no forking or pushing here):
+#   1. Clones into repos/<owner>/<repo> with the remote named `upstream`, or reuses an existing clone.
+#   2. Checks remotes. Missing ones are added; existing ones are never renamed or rewritten. A remote
+#      that points somewhere unexpected is reported as a conflict.
+#   3. Adds a `fork` remote if <login>/<repo> exists on GitHub and is a fork of owner/repo.
+#      The login comes from --login or `gh api user`; it is never assumed.
+#   4. Installs the commit-msg guard with scripts/install-hooks.sh.
+#   5. Reports the git identity the clone will commit with (it doesn't change it).
+#   6. Creates contributions/<owner>__<repo>/CONTEXT.md from the template if it doesn't exist.
+#
+# --dry-run prints what would change and changes nothing.
+# Exit codes: 0 ready (warnings may be printed), 1 usage or environment error, 4 remote conflict.
+# Env: OSS_WORKBENCH_GIT_BASE overrides https://github.com for clone URLs (used by the tests).
 set -euo pipefail
 
+die() { echo "setup-repo: $*" >&2; exit 1; }
+usage() { sed -n '4,5p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 1; }
+
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-arg="${1:?usage: setup-repo.sh <owner/repo or GitHub URL>}"
-slug="$(printf '%s' "$arg" | sed -E 's#^(https?://)?(www\.)?github\.com/##; s#\.git$##; s#[?\#].*$##' | cut -d/ -f1-2)"
-owner="${slug%%/*}"; repo="${slug##*/}"
-[[ "$slug" == */* && -n "$owner" && -n "$repo" ]] ||{ echo "can't parse repo from: $arg" >&2; exit 1; }
+base="${OSS_WORKBENCH_GIT_BASE:-https://github.com}"
 
-me="$(gh api user -q .login 2>/dev/null || echo zrajesh)"
+dry=0; login=""; parse_only=0; arg=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dry-run) dry=1 ;;
+    --login) [[ $# -ge 2 ]] || usage; login="$2"; shift ;;
+    --login=*) login="${1#--login=}" ;;
+    --parse) parse_only=1 ;;
+    -h|--help) usage ;;
+    -*) echo "setup-repo: unknown option: $1" >&2; usage ;;
+    *) [[ -z "$arg" ]] || usage; arg="$1" ;;
+  esac
+  shift
+done
+[[ -n "$arg" ]] || usage
+
+# --- parse owner/repo
+slug="$arg"
+slug="${slug#git@github.com:}"
+slug="$(printf '%s' "$slug" | sed -E 's#^(https?://)?(www\.)?github\.com/##; s#[?\#].*$##')"
+owner="$(printf '%s' "$slug" | cut -d/ -f1)"
+repo="$(printf '%s' "$slug" | cut -d/ -f2)"
+repo="${repo%.git}"
+name_re='^[A-Za-z0-9._-]+$'
+if [[ "$slug" != */* || ! "$owner" =~ $name_re || ! "$repo" =~ $name_re || "$owner" == .* || "$repo" == .* ]]; then
+  die "can't parse owner/repo from: $arg"
+fi
+if [[ $parse_only -eq 1 ]]; then echo "$owner/$repo"; exit 0; fi
+
+command -v git >/dev/null 2>&1 || die "git is not installed"
+[[ -z "$login" || "$login" =~ $name_re ]] || die "invalid --login: $login"
+
 dir="$root/repos/$owner/$repo"
-ctx="$root/contributions/${owner}__${repo}"
+ctx_dir="$root/contributions/${owner}__${repo}"
+up_url="$base/$owner/$repo.git"
+warnings=()
+warn() { warnings+=("$*"); echo "WARNING: $*" >&2; }
+run() { if [[ $dry -eq 1 ]]; then echo "would: $*"; else "$@"; fi; }
 
-if [[ ! -d "$dir/.git" ]]; then
-  mkdir -p "$root/repos/$owner"
-  git clone "https://github.com/$owner/$repo.git" "$dir"
-  git -C "$dir" remote rename origin upstream
-fi
-git -C "$dir" remote get-url upstream >/dev/null 2>&1 || git -C "$dir" remote add upstream "https://github.com/$owner/$repo.git"
-if gh repo view "$me/$repo" --json parent -q '.parent.owner.login' 2>/dev/null | grep -qx "$owner"; then
-  git -C "$dir" remote get-url fork >/dev/null 2>&1 || git -C "$dir" remote add fork "https://github.com/$me/$repo.git"
-fi
+# owner/repo from a remote URL, lower-cased, or empty.
+url_slug() {
+  printf '%s' "$1" | sed -E 's#^git@[^:]+:##; s#^[a-z+]+://[^/]*/##; s#^file://##; s#\.git/?$##; s#/$##' |
+    awk -F/ 'NF>=2 {print tolower($(NF-1) "/" $NF)}'
+}
+lc() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 
-# Commit guard: wrapper in .git/hooks that calls the workbench hook, chaining any existing one.
-hooks="$(git -C "$dir" rev-parse --absolute-git-dir)/hooks"
-mkdir -p "$hooks"
-if [[ -f "$hooks/commit-msg" ]] && ! grep -q oss-workbench "$hooks/commit-msg"; then
-  mv "$hooks/commit-msg" "$hooks/commit-msg.local"
-fi
-cat > "$hooks/commit-msg" <<EOF
-#!/usr/bin/env bash
-# oss-workbench guard
-exec "$root/scripts/git-hooks/commit-msg" "\$@"
-EOF
-chmod +x "$hooks/commit-msg"
-if hp="$(git -C "$dir" config --get core.hooksPath)"; then
-  echo "WARNING: repo sets core.hooksPath=$hp, so .git/hooks is ignored. The commit guard won't run;" >&2
-  echo "         rely on the Claude Code guard and check commit messages by hand." >&2
-fi
+echo "repo: $owner/$repo"
+echo "clone: $dir"
 
-# Identity check
-name="$(git -C "$dir" config user.name || true)"; email="$(git -C "$dir" config user.email || true)"
-echo "git identity: $name <$email>"
-[[ "$name" == "zrajesh" ]] || echo "WARNING: git user.name is not zrajesh" >&2
-
-# Per-repo context
-mkdir -p "$ctx"
-if [[ ! -f "$ctx/CONTEXT.md" ]]; then
-  sed "s#{{OWNER}}#$owner#g; s#{{REPO}}#$repo#g" "$root/contributions/_TEMPLATE_CONTEXT.md" > "$ctx/CONTEXT.md"
-  echo "created $ctx/CONTEXT.md (fill it in)"
+# --- 1. clone or reuse
+if [[ -e "$dir" && ! -d "$dir/.git" && ! -f "$dir/.git" ]]; then
+  die "$dir exists but is not a git clone; move it aside first"
+fi
+if [[ ! -e "$dir" ]]; then
+  run mkdir -p "$root/repos/$owner"
+  run git clone --origin upstream "$up_url" "$dir"
+else
+  echo "reusing existing clone"
+  if [[ -n "$(git -C "$dir" status --porcelain 2>/dev/null)" ]]; then
+    echo "note: the clone has uncommitted changes; they were left untouched"
+  fi
 fi
 
-default="$(git -C "$dir" remote show upstream 2>/dev/null | sed -n 's/.*HEAD branch: //p')"
-echo "ready: $dir (upstream default branch: ${default:-unknown})"
-git -C "$dir" remote -v | sed 's/^/  /' | sort -u
+# --- 2. remotes
+conflict=0
+if [[ -d "$dir" ]]; then
+  if cur="$(git -C "$dir" remote get-url upstream 2>/dev/null)"; then
+    if [[ "$(url_slug "$cur")" != "$(lc "$owner/$repo")" ]]; then
+      echo "CONFLICT: remote 'upstream' is $cur, expected $owner/$repo. Left unchanged." >&2
+      conflict=1
+    fi
+  else
+    origin="$(git -C "$dir" remote get-url origin 2>/dev/null || true)"
+    if [[ -n "$origin" && "$(url_slug "$origin")" == "$(lc "$owner/$repo")" ]]; then
+      echo "note: 'origin' already points at upstream; adding 'upstream' too and leaving 'origin' as is"
+    fi
+    run git -C "$dir" remote add upstream "$up_url"
+  fi
+fi
+
+# --- 3. fork remote
+if [[ -z "$login" ]]; then
+  if command -v gh >/dev/null 2>&1; then
+    login="$(gh api user --jq .login 2>/dev/null || true)"
+  fi
+fi
+if [[ -z "$login" ]]; then
+  warn "GitHub login unknown (no --login and 'gh api user' failed); skipped the fork remote"
+elif [[ "$(lc "$login")" == "$(lc "$owner")" ]]; then
+  echo "note: you own $owner/$repo; no fork remote needed"
+else
+  parent=""
+  if command -v gh >/dev/null 2>&1; then
+    parent="$(gh api "repos/$login/$repo" --jq 'select(.fork) | .parent.full_name' 2>/dev/null || true)"
+  fi
+  if [[ "$(lc "$parent")" == "$(lc "$owner/$repo")" ]]; then
+    fork_url="$base/$login/$repo.git"
+    if cur="$(git -C "$dir" remote get-url fork 2>/dev/null)"; then
+      if [[ "$(url_slug "$cur")" != "$(lc "$login/$repo")" ]]; then
+        echo "CONFLICT: remote 'fork' is $cur, expected $login/$repo. Left unchanged." >&2
+        conflict=1
+      fi
+    else
+      run git -C "$dir" remote add fork "$fork_url"
+    fi
+  else
+    echo "no fork of $owner/$repo under $login yet (forking is a public action; ask first, POLICIES.md P3)"
+  fi
+fi
+
+# --- 4. commit guard
+if [[ -d "$dir" ]]; then
+  flag=(); [[ $dry -eq 1 ]] && flag=(--dry-run)
+  set +e; "$root/scripts/install-hooks.sh" "${flag[@]+"${flag[@]}"}" install "$dir"; rc=$?; set -e
+  case $rc in
+    0) ;;
+    3) warn "commit guard not active in this clone (core.hooksPath is set); check commit messages by hand" ;;
+    4) warn "commit guard not installed: conflicting existing hooks (see above)" ;;
+    *) warn "install-hooks.sh failed with exit $rc" ;;
+  esac
+else
+  echo "would: install the commit guard with scripts/install-hooks.sh"
+fi
+
+# --- 5. identity (report only; POLICIES.md P2)
+if [[ -d "$dir" ]]; then
+  name="$(git -C "$dir" config user.name || true)"
+  email="$(git -C "$dir" config user.email || true)"
+  [[ -n "$name" ]] || warn "git user.name is not set for this clone; set it before committing"
+  [[ -n "$email" ]] || warn "git user.email is not set for this clone; set it before committing"
+  if [[ -n "$name" && -n "$email" ]]; then
+    echo "git identity: $name <$email> (check this is yours before the first commit)"
+  fi
+fi
+
+# --- 6. context file
+if [[ -f "$ctx_dir/CONTEXT.md" ]]; then
+  echo "context: $ctx_dir/CONTEXT.md exists; read it before anything else"
+elif [[ $dry -eq 1 ]]; then
+  echo "would: create $ctx_dir/CONTEXT.md from contributions/_TEMPLATE_CONTEXT.md"
+else
+  mkdir -p "$ctx_dir"
+  sed "s#{{OWNER}}#$owner#g; s#{{REPO}}#$repo#g" "$root/contributions/_TEMPLATE_CONTEXT.md" > "$ctx_dir/CONTEXT.md"
+  echo "context: created $ctx_dir/CONTEXT.md (fill it in)"
+fi
+
+# --- summary
+if [[ -d "$dir" ]]; then
+  default="$(git -C "$dir" symbolic-ref --short refs/remotes/upstream/HEAD 2>/dev/null || true)"
+  echo "upstream default branch: ${default#upstream/}"
+  git -C "$dir" remote -v | sed 's/^/  /' | sort -u
+fi
+[[ ${#warnings[@]} -eq 0 ]] || echo "${#warnings[@]} warning(s); see above"
+[[ $conflict -eq 0 ]] || exit 4
+[[ $dry -eq 1 ]] && echo "dry run: nothing was changed"
+exit 0

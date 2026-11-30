@@ -71,11 +71,12 @@ trusting old notes.
 
 ## Scripts
 
-- `scripts/setup-repo.sh <owner/repo | URL>`: clone into `repos/`, set remotes, install the commit
-  guard, create the context file.
+- `scripts/setup-repo.sh [--dry-run] [--login <login>] <owner/repo | URL>`: clone into `repos/`, add
+  missing `upstream`/`fork` remotes (never rewrites existing ones), install the commit guard, report
+  the git identity, create the context file.
 - `scripts/install-hooks.sh [--dry-run] <install|uninstall|status> <clone>`: manage the commit-msg
   guard in a clone. Respects `core.hooksPath` and keeps any existing hook as `commit-msg.local`.
 - `scripts/guard-ai-text.sh`, `scripts/git-hooks/commit-msg`, `scripts/ai-patterns.txt`: the AI
   branding guards (POLICIES.md P9).
-- `scripts/tests/test-guard.sh`, `scripts/tests/test-hooks.sh`: tests for the guards and the hook
-  installer. Run them after touching any of those files.
+- `scripts/tests/test-guard.sh`, `test-hooks.sh`, `test-setup-repo.sh`: tests for the guards, the
+  hook installer and the setup script. Run them after touching any of those files.

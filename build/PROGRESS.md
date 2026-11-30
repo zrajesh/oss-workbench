@@ -19,7 +19,7 @@ Keep the items small enough that each one can be finished and pushed within a si
       skills to `adapters/claude/skills/` only if it does, otherwise document `.claude/` as the adapter
 - [x] `scripts/install-hooks.sh` (install/uninstall/status, core.hooksPath, chain without overwriting,
       paths with spaces) and `scripts/tests/test-hooks.sh`
-- [ ] setup-repo.sh rewrite: owner/repo or URL, existing clone and remote detection, never rename or
+- [x] setup-repo.sh rewrite: owner/repo or URL, existing clone and remote detection, never rename or
       overwrite remotes silently, fork via REST, identity from git config, `--dry-run`, uses
       install-hooks.sh; `scripts/tests/test-setup-repo.sh` (offline, local bare repos)
 - [ ] validate-workbench.sh (files, refs, links, syntax, exec bits, .gitignore, privacy scan, guard
