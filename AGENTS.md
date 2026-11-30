@@ -78,5 +78,8 @@ trusting old notes.
   guard in a clone. Respects `core.hooksPath` and keeps any existing hook as `commit-msg.local`.
 - `scripts/guard-ai-text.sh`, `scripts/git-hooks/commit-msg`, `scripts/ai-patterns.txt`: the AI
   branding guards (POLICIES.md P9).
-- `scripts/tests/test-guard.sh`, `test-hooks.sh`, `test-setup-repo.sh`: tests for the guards, the
-  hook installer and the setup script. Run them after touching any of those files.
+- `scripts/validate-workbench.sh`: self-check (files, skills wiring, settings, syntax, links,
+  references, privacy scan, tests). Run it before pushing changes to the workbench.
+- `scripts/validate-environment.sh`: checks this machine has bash, git, python3, gh and an identity.
+- `scripts/tests/run-all.sh`: runs every `scripts/tests/test-*.sh`. Run the relevant test after
+  touching a script.
