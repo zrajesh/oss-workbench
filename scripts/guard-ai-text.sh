@@ -56,15 +56,19 @@ except ValueError:
 
 texts = [cmd]
 base = data.get("cwd") or os.getcwd()
-file_flags = {"--body-file", "-F", "--file", "--input"}
+file_flags = {"--body-file", "-F", "--file", "--input", "--field"}
 for i, t in enumerate(toks):
     path = None
     if t in file_flags and i + 1 < len(toks):
         path = toks[i + 1]
-    elif t.startswith(("--body-file=", "--file=", "--input=")):
+    elif t.startswith(("--body-file=", "--file=", "--input=", "--field=")):
         path = t.split("=", 1)[1]
     if not path or path == "-":
         continue
+    if "=@" in path:  # gh api -F key=@file reads the value from a file
+        path = path.split("=@", 1)[1]
+    elif "=" in path and t in ("-F", "--field") or t.startswith("--field="):
+        continue  # a plain key=value field, already in the command text
     if path.startswith("@"):
         path = path[1:]
     path = os.path.join(base, os.path.expanduser(path))
