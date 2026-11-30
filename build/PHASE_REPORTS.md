@@ -64,3 +64,31 @@ calling `scripts/git-hooks/commit-msg`, which hasn't moved.
 
 **Risks:** the narrower patterns let through anything that isn't listed; the guard only sees literal
 command text. Both are documented in POLICIES.md P9.
+
+## Phase 2: repository intelligence (2026-11-30)
+
+**What changed:** `templates/repository-context.md` (now the canonical context template, with
+freshness metadata and VERIFIED/UNVERIFIED commands; `contributions/_TEMPLATE_CONTEXT.md` is a symlink
+to it and `setup-repo.sh` reads it directly), `templates/repository-health.md`,
+`workflows/understand-repository.md` (first-time onboarding, targeted refresh against the recorded
+upstream SHA, health check), `workflows/discover-issues.md`, `workflows/evaluate-issue.md` (rubric with
+per-dimension bands, hard stops, confidence, recommendations, competition check),
+`templates/issue-evaluation.md`, and the `discover` skill.
+
+**Decisions:** one context template, not two copies. Discovery returns three to five evaluated
+candidates rather than long lists. Hard stops override scores. Health is judged against the project's
+own cadence and on whether outside PRs get merged.
+
+**Validation:**
+- PASSED read-only dry run against real public data (`notes/discovery-2026-11-30.md`): re-checked the
+  two ntfy fallback issues from the first session. It found that #1981 already had a PR the maintainer
+  declined (a hard stop the earlier note missed) and scored #1602 at 71, with its root cause verified
+  in code.
+- PASSED `scripts/validate-workbench.sh` (links and references to the new files resolve), all tests.
+- PASSED the `discover` skill registered in the running Claude Code session.
+- NOT RUN: per-repository `gh api repos/O/R/...` calls (refused in the sandbox for repos outside its
+  scope; they need a normal `gh` login). Comments were read from the web pages instead, as secondary
+  evidence. The issue timeline call in `evaluate-issue.md` is untested.
+
+**Risks:** the rubric's bands are judgment aids. Their usefulness shows only over several real
+evaluations, so recalibrate after the next few.
