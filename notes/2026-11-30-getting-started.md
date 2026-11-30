@@ -35,3 +35,8 @@ Takeaways:
 ## Status
 - ntfy #1063: PR #2255 open, see `contributions/binwiederhier__ntfy/1063.md`. Check around
   2026-12-14 and nudge if nothing has happened.
+
+## Later updates
+- 2026-11-30: the rules this note calls "CLAUDE.md" now live in [POLICIES.md](../POLICIES.md). The
+  repository comparison takeaways are also in
+  [patterns/check-open-prs-before-picking.md](patterns/check-open-prs-before-picking.md).

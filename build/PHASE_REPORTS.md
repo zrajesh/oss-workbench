@@ -159,3 +159,27 @@ q='author:zrajesh type:pr state:open'` returned ntfy#2255. BLOCKED: the per-PR R
 cloud session's GitHub access is scoped to the workbench repo, and cross-fork `compare` is refused by
 the session proxy; they need a run on the owner's laptop. NOT RUN: an actual PR preparation or review
 reply end to end; that needs a real contribution and the owner's approval.
+
+## Phase 6: long-term learning (2026-11-30)
+
+**What changed:** `templates/contribution-log.md` (header with dates and a status line kept current,
+stage reports appended below, maintainer feedback table, outcome, learning, optional career notes),
+`contributions/_TEMPLATE_LOG.md` (symlink to it, like `_TEMPLATE_CONTEXT.md`),
+`workflows/learn-from-contribution.md` (record the real outcome, compare plan and result, update
+CONTEXT.md, extract only reusable lessons, improve the workbench), and `notes/README.md` describing
+session notes, discovery notes, `notes/engineering-learnings/` and `notes/patterns/`. The `follow-up`
+workflow, `CONTRIBUTING_WORKFLOW.md` and both orchestrating skills now point to the learning step.
+
+**Migration:** `contributions/binwiederhier__ntfy/CONTEXT.md` moved to the repository-context layout
+(freshness section added: the upstream SHA wasn't recorded in the first session, so it says so; every
+command, quirk, convention and maintainer note kept, checked with `git diff` for removed lines).
+`1063.md` moved to the contribution-log layout with its status, problem, fix, tests and scope note
+intact, plus an empty feedback table, outcome "still open" and a partial learning section. The
+getting-started note is unchanged apart from a dated "Later updates" line pointing to POLICIES.md and
+the extracted pattern. Two lessons were extracted from real history:
+`notes/engineering-learnings/regex-widening-keeps-rejections.md` (from #1063) and
+`notes/patterns/check-open-prs-before-picking.md` (from the repository comparison).
+
+**Validation:** PASSED `scripts/validate-workbench.sh` (required files now include the log template
+and its symlink; links in the migrated files resolve; all four test suites). NOT RUN: the learning
+workflow at the end of a real contribution; PR #2255 is still open.
