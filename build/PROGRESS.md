@@ -6,7 +6,7 @@ The first run turns Phase 0 into `build/PLAN.md` and may split later phases into
 Keep the items small enough that each one can be finished and pushed within a single run.
 
 ## Phase 0: audit
-- [ ] Read every tracked file and the reference repo (brief §32). Write `build/PLAN.md` with the audit
+- [x] Read every tracked file and the reference repo (brief §32). Write `build/PLAN.md` with the audit
       (§35 list), the target layout, and a file-by-file migration map
 - [ ] Refine the item lists for phases 1–7 below to match the plan
 
