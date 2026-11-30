@@ -36,7 +36,7 @@ Keep the items small enough that each one can be finished and pushed within a si
 
 ## Phase 3: engineering investigation
 - [x] workflows/investigate-issue.md, templates/issue-investigation.md
-- [ ] workflows/understand-architecture.md, templates/architecture-notes.md,
+- [x] workflows/understand-architecture.md, templates/architecture-notes.md,
       workflows/plan-implementation.md, templates/implementation-plan.md
 - [ ] Investigate skill
 
