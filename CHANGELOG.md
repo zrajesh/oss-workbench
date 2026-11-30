@@ -19,7 +19,7 @@ The rebuild described in `build/BRIEF.md`. Details per phase in `build/PHASE_REP
   disclosure a project requires can be allowed per clone with `oss-workbench.aiDisclosure`. The agent
   guard fails closed without python3 and also scans `gh api -F key=@file` bodies.
 - **Scripts.** `setup-repo.sh` rewritten: accepts `owner/repo` or a URL, never renames or overwrites
-  existing remotes, forks over REST, reads identity from git config, has `--dry-run`. New
+  existing remotes, detects an existing fork over REST, reads identity from git config, has `--dry-run`. New
   `install-hooks.sh` (install, uninstall, status; respects `core.hooksPath`; keeps an existing hook as
   `commit-msg.local`). New `validate-workbench.sh` and `validate-environment.sh`. Tests for all of them
   in `scripts/tests/`.

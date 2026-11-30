@@ -45,22 +45,29 @@ local.
    doesn't ask for, no bold labels or bullet walls, no em-dashes, no emoji, no superlatives. Every
    testing claim matches a PASSED line in the validation report. Nothing says the owner ran something
    they didn't.
-9. **Ask for approval.** Show the owner, in one message:
+9. **Re-check competition** right before asking: re-run [`evaluate-issue.md`](evaluate-issue.md) step 2
+   (PR search and the issue timeline) and re-read the issue's newest comments. A new PR, claim or
+   maintainer comment since the claim stops here (see stop conditions).
+10. **Ask for approval.** Show the owner, in one message:
    - the target repo, base branch, head (`<login>:<branch>`), and whether the PR is draft;
    - the exact title and body;
    - the commands that will run (fork if needed, push, create);
    - anything unusual: a disclosure line, a non-blocking review note left open, NOT RUN checks.
    Wait for an explicit go-ahead for this PR. Approval of the claim comment doesn't cover this.
-10. **Publish, exactly as approved:**
+11. **Publish, exactly as approved:**
     - Login: `gh api user --jq .login`.
-    - Fork if `fork` remote is missing: `gh api -X POST repos/<owner>/<repo>/forks`, then
-      `scripts/setup-repo.sh <owner>/<repo>` to add the `fork` remote without touching others.
+    - Fork if `fork` remote is missing: `gh api -X POST repos/<owner>/<repo>/forks --jq .full_name`.
+      Forking is asynchronous: wait until `gh api repos/<fork full_name> --jq .full_name` answers
+      (retry every few seconds for up to a minute). Then run `scripts/setup-repo.sh <owner>/<repo>` to
+      add the `fork` remote without touching others. If the fork's name isn't `<login>/<repo>` (an
+      existing repo had that name), setup-repo won't find it: tell the owner and add it with
+      `git remote add fork https://github.com/<fork full_name>.git`.
     - Push: `git push -u fork <branch>` (never `--force` to someone else's branch; never `--no-verify`).
     - Create: `gh pr create -R <owner>/<repo> --head <login>:<branch> --title '<title>' --body-file <file>`
       or the REST equivalent `gh api repos/<owner>/<repo>/pulls -f title=... -f head=<login>:<branch>
       -f base=<default> -F body=@<file>`. Add `--draft` / `-F draft=true` only if approved.
     The guard scans `--body-file` and `-F body=@file`; if it blocks, fix the text, don't route around it.
-11. **Record it:** PR URL, branch, head SHA, date opened and the status line in the issue log; the row
+12. **Record it:** PR URL, branch, head SHA, date opened and the status line in the issue log; the row
     in CONTEXT.md's contributions table. Check CI once: first-time contributors often need a maintainer
     to approve workflow runs, which is expected and not something to ask about the same day.
 

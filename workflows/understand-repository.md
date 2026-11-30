@@ -62,11 +62,11 @@ Fill in [`templates/repository-health.md`](../templates/repository-health.md). U
 gh api repos/O/R --jq '{default_branch, pushed_at, archived, license: .license.spdx_id}'
 gh api repos/O/R/community/profile --jq '.files | map_values(. != null)'
 gh api "repos/O/R/releases?per_page=5" --jq '.[] | [.tag_name, .published_at] | @tsv'
-gh api "repos/O/R/actions/runs?branch=main&per_page=10" --jq '.workflow_runs[] | [.name, .conclusion, .created_at] | @tsv'
+gh api "repos/O/R/actions/runs?branch=<default>&per_page=10" --jq '.workflow_runs[] | [.name, .conclusion, .created_at] | @tsv'
 gh api "repos/O/R/pulls?state=closed&per_page=30" --jq '.[] | [.number, .author_association, (.merged_at // "closed"), .created_at] | @tsv'
 gh api -X GET search/issues -f q='repo:O/R is:pr is:merged merged:>=2026-09-01' --jq .total_count
 gh api -X GET search/issues -f q='repo:O/R is:pr is:open review:none' --jq .total_count
-git -C repos/O/R log --since=90.days --oneline upstream/main | wc -l
+git -C repos/O/R log --since=90.days --oneline upstream/<default> | wc -l
 ```
 
 Judge against the project's own cadence. A small stable library with a release every few months can be

@@ -42,8 +42,8 @@ tests; give a reviewer agent the diff and the issue, not your conclusions.
 
 ## Verdict
 
-- **READY:** no open findings above minor.
-- **READY WITH NON-BLOCKING NOTES:** minor findings or suggestions, consciously left.
+- **READY:** no open findings, or only suggestions.
+- **READY WITH NON-BLOCKING NOTES:** minor findings consciously left open, each with the reason.
 - **NEEDS CHANGES:** any blocking or important finding open.
 
 Only READY or READY WITH NON-BLOCKING NOTES moves on to PR preparation.

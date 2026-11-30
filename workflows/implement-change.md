@@ -5,6 +5,15 @@ Make the planned change, test-first, as a small focused diff that follows the pr
 **Inputs:** an agreed plan from [`plan-implementation.md`](plan-implementation.md), the repository's
 CONTEXT.md, a clone set up with `scripts/setup-repo.sh`.
 
+**Before starting** (POLICIES.md P4.3), the issue log must show:
+- the claim comment posted (link and date), or a note that the project doesn't use claims (CONTEXT.md);
+- the maintainer's agreement on the approach when the plan says it's needed (a feature, an API or
+  config change, a migration, a new dependency, or two materially different approaches; see
+  [`plan-implementation.md`](plan-implementation.md), "When the owner or maintainer must agree first").
+
+The owner approving the plan doesn't replace the maintainer's agreement. If either is missing, go back
+to the claim step in [`CONTRIBUTING_WORKFLOW.md`](../CONTRIBUTING_WORKFLOW.md) instead of coding.
+
 **Output:** local commits on a feature branch, ready for validation. The issue log updated with the
 branch name and any plan changes.
 

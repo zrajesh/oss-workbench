@@ -12,8 +12,10 @@
 - Branch: `<branch>` (on fork `<login>/<repo>`)
 - Language and area: <e.g. Go, CLI config parsing>
 - Started: <YYYY-MM-DD>. Submitted: <YYYY-MM-DD / ->. Ended: <YYYY-MM-DD merged / closed / abandoned / ->
-- Status: **<evaluating / investigating / planned / claimed / implementing / in review locally / open,
-  awaiting review / changes requested / merged / closed / abandoned>**. Checked <YYYY-MM-DD>: <what's
+- Status: **<one of: evaluated / repository assessed / investigated / planned / claimed / implementing /
+  validated / reviewed / PR drafted / open, awaiting review / changes requested / merged / closed /
+  abandoned / stopped: not contributing>**. The first nine name the last lifecycle stage finished, so
+  work resumes at the next one (CONTRIBUTING_WORKFLOW.md). Checked <YYYY-MM-DD>: <what's
   true now>. Next: <action and date, e.g. "nudge once around 2026-12-14 if still untouched">
 - Nudges sent: <none / dates>
 
@@ -29,7 +31,8 @@
 
 ## Outcome
 
-- Result: <merged / closed / rejected / abandoned / still open>, <YYYY-MM-DD>
+- Result: <merged / closed / abandoned / stopped: not contributing / still open>, <YYYY-MM-DD>. A PR the
+  maintainer declined is "closed"; give their reason below
 - Why, in the maintainer's terms: <...>
 - Final change: <merged commit or squash SHA, files changed, anything the maintainer altered>
 

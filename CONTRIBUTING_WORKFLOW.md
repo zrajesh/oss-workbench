@@ -19,7 +19,7 @@ in [POLICIES.md](POLICIES.md), and agent behaviour is in [AGENTS.md](AGENTS.md).
 | 8 | Validate | [validate-change.md](workflows/validate-change.md) | Validation report in the issue log | Every check has a status and real output |
 | 9 | Independent review | [review-change.md](workflows/review-change.md) | Review report in the issue log | Verdict READY or READY WITH NON-BLOCKING NOTES |
 | 10 | Prepare the PR | [prepare-pr.md](workflows/prepare-pr.md) | PR draft in the issue log | Project-compliant title and description |
-| 11 | Publish | [prepare-pr.md](workflows/prepare-pr.md) steps 9–11 | Pushed branch, open PR, links in the issue log | Owner's explicit approval of that exact action |
+| 11 | Publish | [prepare-pr.md](workflows/prepare-pr.md) steps 9–12 | Pushed branch, open PR, links in the issue log | Owner's explicit approval of that exact action |
 | 12 | Maintainer review | [handle-review.md](workflows/handle-review.md) | Feedback table, fixes, approved replies | Every comment answered or decided |
 | 13 | Follow-up | [follow-up.md](workflows/follow-up.md) | Dated status line in each issue log | Next action and date known |
 | 14 | Learn | [learn-from-contribution.md](workflows/learn-from-contribution.md) | Outcome and Learning sections of the issue log; CONTEXT.md; `notes/` | Contribution record complete |
@@ -58,7 +58,7 @@ writing the code (POLICIES.md P4.3).
 | "investigate this bug" | Investigate | Needs an evaluation; if there isn't one, do a short one first |
 | "explain the architecture around this feature" | Understand the architecture | Can run on its own when no issue is involved |
 | "prepare an implementation plan" | Plan | Needs an investigation with a root cause |
-| "implement the approved solution" | Implement | Needs a plan; the owner saying "approved" is the agreement |
+| "implement the approved solution" | Implement | Needs a plan and a recorded claim; where the plan needs the maintainer's agreement, the owner's approval doesn't replace it |
 | "validate my changes", "run the checks" | Validate | `review` skill |
 | "review my diff like a maintainer" | Independent review | `review` skill; validates first if there's no report |
 | "prepare a PR" | Prepare the PR | Needs a READY review verdict |

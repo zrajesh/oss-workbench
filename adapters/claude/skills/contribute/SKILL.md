@@ -31,7 +31,7 @@ the newest open issue logs in `contributions/` and resume at the stage their sta
 |---|---|---|
 | Evaluate | `workflows/evaluate-issue.md` | No |
 | Set up and assess the repo | `scripts/setup-repo.sh <owner/repo>` (try `--dry-run` first on a machine with existing clones), then `workflows/understand-repository.md` | No |
-| Investigate, architecture, plan | `workflows/investigate-issue.md`, `workflows/understand-architecture.md`, `workflows/plan-implementation.md` (or the `investigate` skill) | Owner picks between materially different approaches |
+| Investigate, architecture, plan | `workflows/investigate-issue.md`, `workflows/understand-architecture.md`, `workflows/plan-implementation.md` (or the `investigate` skill) | Owner picks between materially different approaches; maintainer agreement where `plan-implementation.md` ("When the owner or maintainer must agree first") requires it |
 | Claim | `CONTRIBUTING_WORKFLOW.md`, "Claiming an issue" | **Yes**: exact comment and issue |
 | Implement | `workflows/implement-change.md` | No (local commits) |
 | Validate and review | `workflows/validate-change.md`, `workflows/review-change.md` (or the `review` skill) | No |

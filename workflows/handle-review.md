@@ -39,9 +39,9 @@ posted replies; CONTEXT.md updated with anything learned about the maintainers.
    PR.
 5. **Make the changes** locally, following [`implement-change.md`](implement-change.md): same branch,
    regression tests still meaningful, commits in the project's style. Use new commits unless the
-   project asks contributors to squash or force-push their own branch; if it does, that's the only
-   force-push allowed, on the owner's own fork branch, with `--force-with-lease`, approved like any
-   other push.
+   project asks contributors to squash, rebase or force-push their own branch; if it does, that's the
+   only force-push allowed, on the owner's own fork branch, with `--force-with-lease`, approved like any
+   other push. To pick up upstream changes otherwise, merge `upstream/<default>` into the branch.
 6. **Re-validate** what the change touches and update the validation report
    ([`validate-change.md`](validate-change.md)). A quick self-review of the new diff
    ([`review-change.md`](review-change.md)) catches a fix that breaks something else.

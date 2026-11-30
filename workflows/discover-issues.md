@@ -7,7 +7,9 @@ want.
 
 **Inputs:** any of: languages or areas ("Go backend", "TypeScript API"), specific repositories,
 "repos I follow", categories (bugs, performance, API behaviour, tests...). Defaults when nothing is
-said: the owner's profile in the brief (Go, TypeScript/Node, SQL, APIs, real products and services).
+said: Go, TypeScript/Node, SQL and API work in real products and services (backend services,
+authentication and identity, CMS, analytics, monitoring, workflow engines, SaaS and productivity apps),
+without ruling out other languages or infrastructure projects with good engineering value.
 
 **Output:** a ranked shortlist of three to five candidates, each evaluated with
 [`evaluate-issue.md`](evaluate-issue.md) (a short form is fine at this stage), saved to
@@ -43,7 +45,10 @@ Never invent issues or repository data. Never recommend an issue just because it
 3. **First filter** (minutes per issue, from the search result and a quick read):
    - Drop bot-generated or automated tracker issues, duplicates, support questions, and issues where
      the latest maintainer comment says no.
-   - Drop anything with an open PR or a recent claim (step 2 of evaluate-issue, quick version).
+   - Drop anything with an open PR in active review or a claim from the last two weeks (the hard stops
+     in evaluate-issue step 6). A stalled PR or stale claim isn't an automatic drop: keep it if the
+     issue is otherwise strong and let the evaluation look at why it stalled.
+   - Drop repositories where the owner already has an open contribution (POLICIES.md P4.4).
    - Drop repositories that are archived or obviously not merging outside PRs.
 4. **Evaluate the survivors** with [`evaluate-issue.md`](evaluate-issue.md). Read the full issue and
    comments; run the competition check; use or refresh repository health.

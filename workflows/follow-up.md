@@ -36,7 +36,7 @@ silence, never more without a reason), P6 (report the real state).
    |---|---|
    | New review or comments | [`handle-review.md`](handle-review.md) |
    | CI failed | Read the log. Caused by the change: fix via handle-review. Unrelated or flaky: note it; mention it only if the maintainer will be confused by it |
-   | Merge conflict or far behind | Rebase locally, re-run tests, ask before pushing. Don't rebase just to bump the PR if the project merges with a squash and there's no conflict |
+   | Merge conflict or far behind | Update the branch the way the project prefers (CONTEXT.md): by default merge `upstream/<default>` into the branch, which needs no force-push. Rebase only if the project asks for it, then push with `--force-with-lease` to the owner's own fork branch (the same rule as [`handle-review.md`](handle-review.md) step 5). Re-run tests and ask before pushing either way. Don't update the branch just to bump the PR if there's no conflict |
    | Silent for about two weeks, or the project's usual wait in CONTEXT.md if longer | Draft one short nudge, and only if none was sent before. Skip it during announced freezes, releases or holidays |
    | Already nudged, still silent | Nothing, unless the owner asks. Suggest a later date to re-check or a decision to leave it |
    | Maintainer asked a question days ago and nobody answered | That's on us; answer it (approval required) |

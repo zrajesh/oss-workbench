@@ -69,7 +69,8 @@ TMPDIR=/tmp/claude-501/t go test ./cmd/ ./log/   # VERIFIED 2026-11-30. Short TM
 
 - Who reviews: Philipp Heckel (`binwiederhier`), essentially the only maintainer.
 - Response time: docs and integration PRs are merged in 0–7 days. Backend code PRs often wait 2–3+
-  weeks without a review. Nudge once after ~2 weeks.
+  weeks without a review. Nudge once after ~3 weeks of silence, not earlier (changed from ~2 weeks on
+  2026-11-30 to match these response times and `workflows/follow-up.md`).
 - What they care about: precise and technical. Watch for DB index use, edge cases, and the Postgres
   and SQLite variants both being updated.
 - CI only runs on a first-time contributor's PR after the maintainer approves the workflows.

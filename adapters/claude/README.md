@@ -14,10 +14,12 @@ them.
 
 ## Verified
 
-- 2026-11-30, Claude Code 2.1.332 on Linux: `contribute` and `pr-status` load through the symlinked
-  `.claude/skills` (checked with `claude -p`, which listed both).
-- NOT RUN: macOS and Windows. Git on macOS checks symlinks out as symlinks by default
-  (`core.symlinks=true`), so this should work there too; it hasn't been tested. On Windows without
+- 2026-11-30, Claude Code 2.1.332 on Linux: all five skills (`contribute`, `discover`, `investigate`,
+  `pr-status`, `review`) load through the symlinked `.claude/skills` (checked with `claude -p`, which
+  listed them).
+- 2026-11-30, macOS (GitHub Actions `macos-latest`): git checks `.claude/skills` out as a working
+  symlink, checked by `validate-workbench.sh` in CI. Claude Code itself loading skills on macOS is
+  NOT RUN; it reads the same directory, so it's expected to work. On Windows without
   symlink support git writes a plain text file instead, and the skills won't load.
 
 ## If the symlink ever breaks

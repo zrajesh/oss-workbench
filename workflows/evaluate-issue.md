@@ -27,14 +27,18 @@ approval needed. Never comment or claim at this stage.
    - Read any competing PR's diff and review comments. Why did it stall? Was the approach rejected?
    - Respect the project's assignment rules. Unassigned doesn't mean available.
 3. **Is it still real?** Check whether a merged PR or a later commit already fixed it
-   (`git log --oneline -S '<symbol>' upstream/<default>`, search closed PRs), and whether maintainers
+   (search closed PRs and recent commits on GitHub; if a clone already exists,
+   `git log --oneline -S '<symbol>' upstream/<default>`), and whether maintainers
    rejected the direction. A feature request with no maintainer buy-in is not ready.
 4. **Repository health:** use CONTEXT.md's verdict if it's recent; otherwise do the quick check in
-   [`understand-repository.md`](understand-repository.md) section C.
+   [`understand-repository.md`](understand-repository.md) section B step 5 (section C when it's a new
+   repository you might invest in).
 5. **Score** with the rubric below. Write one line of evidence per dimension.
 6. **Hard stops** (override the score): already fixed; open PR in active review; claimed within about
    two weeks; maintainer rejected the approach; project AI policy forbids AI-assisted work; repository
-   archived or "Not a realistic path now".
+   archived or "Not a realistic path now"; the owner already has an open contribution in this
+   repository that isn't merged or closed (POLICIES.md P4.4: defer it until that one ends, unless the
+   owner decides otherwise).
 7. **Recommend** and state confidence. Don't hide negative findings.
 
 ## Rubric (0–100, a decision aid, not precision)
@@ -54,13 +58,15 @@ strong even if it's hard; a trivial issue with silent maintainers is weak.
 
 ## Recommendation
 
-| Recommendation | Usually when |
-|---|---|
-| Strongly recommended | 80+, no hard stop, confidence at least Medium |
-| Worth investigating | 65–79, or 80+ with Low confidence |
-| Possible stretch contribution | High value and fit but low feasibility; the owner chooses |
-| Low priority | 50–64 without a specific reason to pick it |
-| Avoid for now | under 50, or any hard stop |
+Apply the first row that matches, top to bottom:
+
+| # | Recommendation | When |
+|---|---|---|
+| 1 | Avoid for now | Any hard stop, or a score under 50 |
+| 2 | Possible stretch contribution | Engineering value and technical fit both in their top band, feasibility 0–5; the owner chooses |
+| 3 | Worth investigating | 80+ with Low confidence (verify first), or 65–79 with Medium or High confidence |
+| 4 | Strongly recommended | 80+ with Medium or High confidence |
+| 5 | Low priority | 65–79 with Low confidence, or 50–64. Say if there's a specific reason to pick it anyway (a repository the owner wants to learn, a maintainer who asked); the owner decides |
 
 **Confidence:** High (issue, competition and health all verified), Medium (one of them partly
 inferred), Low (key facts unverified). Say what the uncertainty is.

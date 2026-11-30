@@ -40,3 +40,6 @@ Takeaways:
 - 2026-11-30: the rules this note calls "CLAUDE.md" now live in [POLICIES.md](../POLICIES.md). The
   repository comparison takeaways are also in
   [patterns/check-open-prs-before-picking.md](patterns/check-open-prs-before-picking.md).
+- 2026-11-30: for ntfy the nudge waits about three weeks, not two, because backend PRs there usually
+  take 2–3+ weeks (the project's own cadence wins, `workflows/follow-up.md`). PR #2255: check around
+  2026-12-14, nudge around 2026-12-21 if still untouched.
