@@ -51,7 +51,8 @@ oss-workbench/
 ├── AGENTS.md                     # this file: canonical agent instructions
 ├── POLICIES.md                   # the rules (single source of truth)
 ├── CLAUDE.md                     # Claude Code entry point (imports this file)
-├── .claude/                      # Claude Code settings and skills
+├── .claude/                      # Claude Code settings; skills symlink to adapters/claude/skills
+├── adapters/claude/              # Claude Code adapter: skills and how .claude/ is wired
 ├── scripts/                      # setup, guards, hooks, validation; tests in scripts/tests/
 ├── contributions/<owner>__<repo>/
 │   ├── CONTEXT.md                # that repo's conventions, commands, maintainers, freshness

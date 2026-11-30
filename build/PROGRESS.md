@@ -15,7 +15,7 @@ Keep the items small enough that each one can be finished and pushed within a si
       (`oss-workbench.aiDisclosure`), `scripts/tests/test-guard.sh` covering both guards
 - [x] POLICIES.md (rules moved from CLAUDE.md), AGENTS.md (canonical), slim CLAUDE.md that imports
       AGENTS.md (remove the hardcoded email); `build/QUESTIONS.md` started
-- [ ] Claude adapter: test whether the CLI loads skills through a symlinked `.claude/skills`; move
+- [x] Claude adapter: test whether the CLI loads skills through a symlinked `.claude/skills`; move
       skills to `adapters/claude/skills/` only if it does, otherwise document `.claude/` as the adapter
 - [ ] `scripts/install-hooks.sh` (install/uninstall/status, core.hooksPath, chain without overwriting,
       paths with spaces) and `scripts/tests/test-hooks.sh`
