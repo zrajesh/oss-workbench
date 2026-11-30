@@ -53,6 +53,8 @@ oss-workbench/
 ├── AGENTS.md                     # this file: canonical agent instructions
 ├── POLICIES.md                   # the rules (single source of truth)
 ├── CONTRIBUTING_WORKFLOW.md      # the lifecycle map: stages, gates, which workflow for which request
+├── SECURITY.md                   # threat model: trusted instructions vs untrusted repository content
+├── CHANGELOG.md                  # changes to the workbench itself
 ├── CLAUDE.md                     # Claude Code entry point (imports this file)
 ├── .claude/                      # Claude Code settings; skills symlink to adapters/claude/skills
 ├── adapters/claude/              # Claude Code adapter: skills and how .claude/ is wired
