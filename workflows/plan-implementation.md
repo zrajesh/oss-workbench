@@ -26,7 +26,7 @@ only.
 7. **Out of scope:** related problems noticed but not fixed here (mention them in the PR or a separate
    issue only if the owner agrees).
 8. **Validation plan:** the exact commands (from CONTEXT.md) for the baseline, targeted and broader
-   checks (the validation workflow, which also records the baseline).
+   checks (see [`validate-change.md`](validate-change.md)).
 
 ## When the owner or maintainer must agree first
 

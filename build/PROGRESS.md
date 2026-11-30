@@ -41,8 +41,8 @@ Keep the items small enough that each one can be finished and pushed within a si
 - [x] Investigate skill
 
 ## Phase 4: engineering execution
-- [ ] workflows/implement-change.md and validate-change.md, templates/validation-report.md
-- [ ] workflows/review-change.md, templates/review-report.md, review skill
+- [x] workflows/implement-change.md and validate-change.md, templates/validation-report.md
+- [x] workflows/review-change.md, templates/review-report.md, review skill
 
 ## Phase 5: PR and maintainer collaboration
 - [ ] workflows/prepare-pr.md, handle-review.md, follow-up.md; templates/pr-description.md

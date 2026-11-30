@@ -111,3 +111,22 @@ and enforces their order; it holds no methodology of its own.
 investigation steps were exercised informally in the Phase 2 dry run (ntfy#1602: code path and Go
 stdlib cause verified). NOT RUN: a full investigation of a new issue end to end; that needs a real
 contribution.
+
+## Phase 4: engineering execution (2026-11-30)
+
+**What changed:** `workflows/implement-change.md` (protect existing work, branch from current
+upstream, baseline, regression test first and proven both ways, smallest change in the owning layer,
+commits in the project's style), `workflows/validate-change.md` and `templates/validation-report.md`
+(PASSED / FAILED / PRE-EXISTING FAILURE / NOT RUN / BLOCKED with exact commands and output, diff
+review checklist), `workflows/review-change.md` and `templates/review-report.md` (correctness,
+architecture, compatibility, testing, security, maintainability, project fit; severity; verdict), and
+the `review` skill.
+
+**Decisions:** validation and review share one skill because they run back to back and review needs
+the validation evidence. An agent reviewer counts as independent only when given the diff and the
+issue, not the author's conclusions.
+
+**Validation:** PASSED `scripts/validate-workbench.sh`. The workbench's own scripts were built the way
+these workflows describe (tests written and watched failing before fixes, e.g. the `install-hooks.sh`
+spaced-path STALE bug found by `test-hooks.sh`). NOT RUN: the workflows on a real upstream
+contribution.
