@@ -46,7 +46,7 @@ Keep the items small enough that each one can be finished and pushed within a si
 
 ## Phase 5: PR and maintainer collaboration
 - [x] workflows/prepare-pr.md, handle-review.md, follow-up.md; templates/pr-description.md
-- [ ] CONTRIBUTING_WORKFLOW.md (lifecycle, gates, request-to-workflow routing)
+- [x] CONTRIBUTING_WORKFLOW.md (lifecycle, gates, request-to-workflow routing)
 - [ ] Rewrite contribute and pr-status skills to orchestrate the workflows (REST fallbacks for gh)
 
 ## Phase 6: long-term learning

@@ -19,7 +19,8 @@ repeat those rules.
 1. Skim `notes/` newest first for earlier decisions and open follow-ups.
 2. If the task concerns a repository, read `contributions/<owner>__<repo>/CONTEXT.md` and the issue
    log, and refresh what may be stale ([workflows/understand-repository.md](workflows/understand-repository.md), section B).
-3. Work out which stage of the lifecycle the request belongs to (below).
+3. Work out which stage of the lifecycle the request belongs to, using the routing table in
+   [CONTRIBUTING_WORKFLOW.md](CONTRIBUTING_WORKFLOW.md).
 
 ## How to behave
 
@@ -42,7 +43,8 @@ Implement → Validate → Independent review → Prepare PR → Maintainer revi
 
 Don't silently skip a stage. A later stage starts only when the earlier one has its evidence, or the
 owner explicitly accepts a documented exception. Stopping with "don't contribute" is allowed at every
-stage. Scale each stage to the change: a typo fix needs no architecture notes.
+stage. Scale each stage to the change: a typo fix needs no architecture notes. The stages, their
+workflow files, gates and the claim step are mapped in [CONTRIBUTING_WORKFLOW.md](CONTRIBUTING_WORKFLOW.md).
 
 ## Layout
 
@@ -50,6 +52,7 @@ stage. Scale each stage to the change: a typo fix needs no architecture notes.
 oss-workbench/
 ├── AGENTS.md                     # this file: canonical agent instructions
 ├── POLICIES.md                   # the rules (single source of truth)
+├── CONTRIBUTING_WORKFLOW.md      # the lifecycle map: stages, gates, which workflow for which request
 ├── CLAUDE.md                     # Claude Code entry point (imports this file)
 ├── .claude/                      # Claude Code settings; skills symlink to adapters/claude/skills
 ├── adapters/claude/              # Claude Code adapter: skills and how .claude/ is wired
