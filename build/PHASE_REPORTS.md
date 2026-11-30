@@ -183,3 +183,35 @@ the extracted pattern. Two lessons were extracted from real history:
 **Validation:** PASSED `scripts/validate-workbench.sh` (required files now include the log template
 and its symlink; links in the migrated files resolve; all four test suites). NOT RUN: the learning
 workflow at the end of a real contribution; PR #2255 is still open.
+
+## Phase 7: polish (2026-11-30)
+
+**What changed:** `README.md` rewritten as the front door (what it is, why, layout, setup, usage
+examples, approval gates, repository context, AI use, validation, limitations, security);
+`SECURITY.md` with trust boundaries and a threat table (prompt injection, hostile code, credentials,
+publishing without consent, misattributed authorship, suppressed disclosures, local data loss, private
+information, stale context); `CHANGELOG.md`. `validate-workbench.sh` now also requires
+`CONTRIBUTING_WORKFLOW.md`, `SECURITY.md` and the contribution-log template. The README no longer
+hardcodes a local path.
+
+**Decisions:** no `adapters/codex/`. Codex and most other agents read `AGENTS.md` at the repository
+root directly, so an adapter file would only repeat a pointer.
+
+**Validation (2026-11-30, Linux, this cloud sandbox):**
+- PASSED `scripts/tests/run-all.sh`: test-guard 50 passed, test-hooks 45 passed, test-setup-repo 61
+  passed, test-validate 14 passed, 0 failed.
+- PASSED `scripts/validate-workbench.sh`: required files (21), `.claude/skills` symlink, five skills
+  well-formed, settings.json (attribution off, guard wired), `bash -n` on 11 scripts, exec bits,
+  `.gitignore`, no tracked clones, CLAUDE.md imports, local Markdown links, path references, privacy
+  scan, tests. Exit 0.
+- PASSED `scripts/validate-environment.sh`: bash 5.2.21, git 2.43.0, python3 3.11.18, gh 2.89.0
+  authenticated, identity set, no global `core.hooksPath`, skills symlink working. Exit 0.
+- PASSED live guard: a Bash command containing an AI co-author trailer was blocked by the PreToolUse
+  hook in this session before it ran.
+- PASSED `claude -p` (Claude Code 2.1.332) listed all five skills through the symlink (Phase 5).
+- PASSED consistency greps: no "CLAUDE.md Rule N" references left outside `build/`; the GitHub login
+  appears only as a fact (CLAUDE.md, POLICIES.md, README clone URL, contribution records); no
+  em-dashes in the workbench docs.
+- NOT RUN: macOS and Windows; `shellcheck` (not installed); per-repository `gh api` calls against
+  other repositories (refused by this session's GitHub scope); a full contribution cycle with the new
+  workflows.

@@ -57,7 +57,7 @@ Keep the items small enough that each one can be finished and pushed within a si
 
 ## Phase 7: polish
 - [x] README rewrite, SECURITY.md threat model, CHANGELOG.md, adapters/codex only if useful
-- [ ] Full validation: all tests, validate-workbench.sh, link and reference checks, privacy scan
+- [x] Full validation: all tests, validate-workbench.sh, link and reference checks, privacy scan
 - [ ] FINAL_REPORT.md, then the finishing steps in RUNBOOK.md
 
 ## Run log
