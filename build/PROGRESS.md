@@ -29,7 +29,7 @@ Keep the items small enough that each one can be finished and pushed within a si
 - [x] templates/repository-context.md (freshness metadata) and repository-health.md; richer
       contributions/_TEMPLATE_CONTEXT.md; workflows/understand-repository.md (onboarding, health,
       targeted refresh)
-- [ ] workflows/discover-issues.md and evaluate-issue.md with the §7 rubric, confidence,
+- [x] workflows/discover-issues.md and evaluate-issue.md with the §7 rubric, confidence,
       recommendations and competition check; templates/issue-evaluation.md
 - [ ] Discover skill; read-only dry run of discovery and evaluation against a real public repo, result
       recorded under notes/ with what was and wasn't verified
