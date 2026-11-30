@@ -165,10 +165,10 @@ fi
 if [[ -f "$ctx_dir/CONTEXT.md" ]]; then
   echo "context: $ctx_dir/CONTEXT.md exists; read it before anything else"
 elif [[ $dry -eq 1 ]]; then
-  echo "would: create $ctx_dir/CONTEXT.md from contributions/_TEMPLATE_CONTEXT.md"
+  echo "would: create $ctx_dir/CONTEXT.md from templates/repository-context.md"
 else
   mkdir -p "$ctx_dir"
-  sed "s#{{OWNER}}#$owner#g; s#{{REPO}}#$repo#g" "$root/contributions/_TEMPLATE_CONTEXT.md" > "$ctx_dir/CONTEXT.md"
+  sed "s#{{OWNER}}#$owner#g; s#{{REPO}}#$repo#g" "$root/templates/repository-context.md" > "$ctx_dir/CONTEXT.md"
   echo "context: created $ctx_dir/CONTEXT.md (fill it in)"
 fi
 

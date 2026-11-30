@@ -25,7 +25,7 @@ need_cmd git; need_cmd python3
 
 # 1. Required files
 required=(README.md AGENTS.md CLAUDE.md POLICIES.md .gitignore .claude/settings.json
-  adapters/claude/README.md contributions/_TEMPLATE_CONTEXT.md
+  adapters/claude/README.md contributions/_TEMPLATE_CONTEXT.md templates/repository-context.md
   scripts/guard-ai-text.sh scripts/ai-patterns.txt scripts/git-hooks/commit-msg
   scripts/setup-repo.sh scripts/install-hooks.sh scripts/validate-workbench.sh
   scripts/validate-environment.sh scripts/tests/run-all.sh)

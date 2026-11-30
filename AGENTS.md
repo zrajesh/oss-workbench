@@ -18,7 +18,7 @@ repeat those rules.
 
 1. Skim `notes/` newest first for earlier decisions and open follow-ups.
 2. If the task concerns a repository, read `contributions/<owner>__<repo>/CONTEXT.md` and the issue
-   log, and check whether upstream has moved since the context was last verified.
+   log, and refresh what may be stale ([workflows/understand-repository.md](workflows/understand-repository.md), section B).
 3. Work out which stage of the lifecycle the request belongs to (below).
 
 ## How to behave
@@ -53,6 +53,8 @@ oss-workbench/
 ├── CLAUDE.md                     # Claude Code entry point (imports this file)
 ├── .claude/                      # Claude Code settings; skills symlink to adapters/claude/skills
 ├── adapters/claude/              # Claude Code adapter: skills and how .claude/ is wired
+├── workflows/                    # one file per lifecycle stage: purpose, steps, gates, stop conditions
+├── templates/                    # report and record templates the workflows fill in
 ├── scripts/                      # setup, guards, hooks, validation; tests in scripts/tests/
 ├── contributions/<owner>__<repo>/
 │   ├── CONTEXT.md                # that repo's conventions, commands, maintainers, freshness

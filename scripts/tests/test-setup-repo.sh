@@ -11,9 +11,9 @@ export GIT_CONFIG_GLOBAL="$tmp/gitconfig"
 printf '[user]\n\tname = Test User\n\temail = test@example.invalid\n[init]\n\tdefaultBranch = main\n' > "$GIT_CONFIG_GLOBAL"
 
 wb="$tmp/work bench"
-mkdir -p "$wb/contributions"
+mkdir -p "$wb/contributions" "$wb/templates"
 cp -R "$src_root/scripts" "$wb/scripts"
-cp "$src_root/contributions/_TEMPLATE_CONTEXT.md" "$wb/contributions/"
+cp "$src_root/templates/repository-context.md" "$wb/templates/"
 setup="$wb/scripts/setup-repo.sh"
 
 # Fake GitHub: bare repos with one commit on main.

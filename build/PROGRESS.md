@@ -26,7 +26,7 @@ Keep the items small enough that each one can be finished and pushed within a si
       tests), validate-environment.sh (git, gh, python3, auth), `scripts/tests/run-all.sh`
 
 ## Phase 2: repository intelligence
-- [ ] templates/repository-context.md (freshness metadata) and repository-health.md; richer
+- [x] templates/repository-context.md (freshness metadata) and repository-health.md; richer
       contributions/_TEMPLATE_CONTEXT.md; workflows/understand-repository.md (onboarding, health,
       targeted refresh)
 - [ ] workflows/discover-issues.md and evaluate-issue.md with the §7 rubric, confidence,
