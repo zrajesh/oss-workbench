@@ -40,7 +40,10 @@ if [[ -L .claude/skills && "$(readlink .claude/skills)" == "../adapters/claude/s
 else
   fail ".claude/skills is not a working symlink to ../adapters/claude/skills (see adapters/claude/README.md)"
 fi
-skill_errs="$(python3 - <<'EOF'
+# Heredocs live in functions, not inside $( ): bash 3.2 (macOS) mis-parses quotes in a heredoc
+# that sits in a command substitution.
+check_skills() {
+  python3 - <<'EOF'
 import os, re
 base = "adapters/claude/skills"
 errs = []
@@ -62,7 +65,8 @@ for d in names:
         errs.append(f"{d}: missing or too short description")
 print("\n".join(errs) if errs else "OK " + ", ".join(names))
 EOF
-)"
+}
+skill_errs="$(check_skills)"
 if [[ "$skill_errs" == OK* ]]; then pass "skills: ${skill_errs#OK }"; else fail "skills: $skill_errs"; fi
 
 # 3. settings.json is valid and wires the guard
@@ -100,7 +104,8 @@ tracked_clones="$(git ls-files -- repos | head -5)"
 [[ -z "$tracked_clones" ]] && pass "no tracked files under repos/" || fail "tracked under repos/: $tracked_clones"
 
 # 6-8. Imports, links and path references, privacy
-py_out="$(python3 - "$(git config user.email 2>/dev/null || true)" <<'EOF'
+scan_docs() {
+  python3 - "$1" <<'EOF'
 import os, re, subprocess, sys
 own_email = sys.argv[1].strip().lower()
 if own_email.endswith(".invalid"):  # test identities used by scripts/tests
@@ -151,7 +156,8 @@ for f in files:
 for k, v in out.items():
     print(k + "\t" + ("|".join(sorted(set(v)))))
 EOF
-)"
+}
+py_out="$(scan_docs "$(git config user.email 2>/dev/null || true)")"
 get() { printf '%s\n' "$py_out" | awk -F'\t' -v k="$1" '$1==k {print $2}'; }
 v="$(get imports)"; [[ -z "$v" ]] && pass "CLAUDE.md imports resolve" || fail "CLAUDE.md imports missing: $v"
 v="$(get links)"; [[ -z "$v" ]] && pass "local Markdown links resolve" || fail "broken links: ${v//|/; }"
