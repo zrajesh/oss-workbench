@@ -13,7 +13,7 @@ Keep the items small enough that each one can be finished and pushed within a si
 ## Phase 1: foundation and safety
 - [x] AI guard: branding-only patterns, fail closed without python3, per-clone disclosure exception
       (`oss-workbench.aiDisclosure`), `scripts/tests/test-guard.sh` covering both guards
-- [ ] POLICIES.md (rules moved from CLAUDE.md), AGENTS.md (canonical), slim CLAUDE.md that imports
+- [x] POLICIES.md (rules moved from CLAUDE.md), AGENTS.md (canonical), slim CLAUDE.md that imports
       AGENTS.md (remove the hardcoded email); `build/QUESTIONS.md` started
 - [ ] Claude adapter: test whether the CLI loads skills through a symlinked `.claude/skills`; move
       skills to `adapters/claude/skills/` only if it does, otherwise document `.claude/` as the adapter
