@@ -35,7 +35,7 @@ Keep the items small enough that each one can be finished and pushed within a si
       recorded under notes/ with what was and wasn't verified
 
 ## Phase 3: engineering investigation
-- [ ] workflows/investigate-issue.md, templates/issue-investigation.md
+- [x] workflows/investigate-issue.md, templates/issue-investigation.md
 - [ ] workflows/understand-architecture.md, templates/architecture-notes.md,
       workflows/plan-implementation.md, templates/implementation-plan.md
 - [ ] Investigate skill
