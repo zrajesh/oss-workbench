@@ -17,7 +17,7 @@ Keep the items small enough that each one can be finished and pushed within a si
       AGENTS.md (remove the hardcoded email); `build/QUESTIONS.md` started
 - [x] Claude adapter: test whether the CLI loads skills through a symlinked `.claude/skills`; move
       skills to `adapters/claude/skills/` only if it does, otherwise document `.claude/` as the adapter
-- [ ] `scripts/install-hooks.sh` (install/uninstall/status, core.hooksPath, chain without overwriting,
+- [x] `scripts/install-hooks.sh` (install/uninstall/status, core.hooksPath, chain without overwriting,
       paths with spaces) and `scripts/tests/test-hooks.sh`
 - [ ] setup-repo.sh rewrite: owner/repo or URL, existing clone and remote detection, never rename or
       overwrite remotes silently, fork via REST, identity from git config, `--dry-run`, uses
