@@ -36,9 +36,11 @@ tests; give a reviewer agent the diff and the issue, not your conclusions.
 3. **Ask the blunt questions:** Would I approve this? Is every changed line necessary? Can anything be
    removed? Will the maintainer ask why a file changed? Is anything in the diff the maintainer would
    have to clean up?
-4. **Record findings** with severity (blocking, important, minor, suggestion), file and line, evidence,
+4. **Run the human-reviewer test** (POLICIES.md P10) on the diff, the commit messages and any drafted PR
+   text or comments. Anything that reads as generated rather than understood is an important finding.
+5. **Record findings** with severity (blocking, important, minor, suggestion), file and line, evidence,
    explanation and a suggested fix.
-5. **Fix and re-validate** blocking and important findings, then review the new diff again.
+6. **Fix and re-validate** blocking and important findings, then review the new diff again.
 
 ## Verdict
 

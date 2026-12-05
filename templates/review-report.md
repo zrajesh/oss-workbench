@@ -17,6 +17,7 @@
 ### Suggestions
 -
 
+**Human-reviewer test (P10):** <done on `<short sha>`; what was cut or rewritten, or "nothing">
 **Uncertain findings:** <label them, and what would settle them>
 **Unresolved risks:** <...>
 **Reviewer:** <self-review / another agent given only the diff and issue / a person>

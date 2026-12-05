@@ -136,3 +136,25 @@ Both read `scripts/ai-patterns.txt`. They catch accidents; they are not a securi
 see literal command text and named body files, so text built at run time can slip past, and they can't
 judge whether a message is truthful. Never bypass them. If one blocks legitimate text, fix the pattern
 file (with a test in `scripts/tests/test-guard.sh`) or use the disclosure exception in P1, nothing else.
+
+## P10. The human-reviewer test
+
+Everything public is read by a maintainer who has seen a lot of generated drive-by PRs. Before any
+push, PR, comment or review reply, reread the final diff and every piece of text as that maintainer
+and remove anything that would make them think the change was generated rather than understood.
+
+- **Own every line.** For each changed line, be able to say why it's needed and what breaks without
+  it. If you can't, understand it or remove it.
+- **Code reads like the file around it.** Same naming, error handling, logging and comment density.
+  No comments that restate the code, no docstrings where the file has none, no defensive checks for
+  cases that can't happen, no helper or abstraction used once, no config option nobody asked for, no
+  renamed variables, reordered imports, reformatting or leftover debug output.
+- **Tests look like the project's tests.** Same framework, helpers and layout as the neighbouring
+  tests. Test behaviour, not internals. No piles of near-identical cases, no mocks the project
+  wouldn't use.
+- **Text is specific and proportional.** It names this change's actual cause and fix, says only what
+  was actually run, and its length matches the change: a ten-line fix gets a few sentences. No
+  restating the diff, no generic filler, and none of the AI tells in P5.
+- **Do the pass on the final diff**, line by line (`git diff upstream/<default>...HEAD`), after
+  validation and before the PR. Record in the review report that it was done and what was cut or
+  rewritten.
