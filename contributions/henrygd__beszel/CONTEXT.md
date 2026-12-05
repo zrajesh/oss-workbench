@@ -1,76 +1,40 @@
 # henrygd/beszel
 
-<!-- Repository context. Created by scripts/setup-repo.sh, maintained with
-     workflows/understand-repository.md. Keep it short and scannable; detailed history belongs in the
-     per-issue logs. Mark every command VERIFIED <date> or UNVERIFIED. Delete hints once filled in. -->
-
 ## Freshness
 
-- Last verified: <YYYY-MM-DD> against upstream `<short sha>` on `<default branch>`
-- Last health check: <YYYY-MM-DD>, verdict <Healthy / Healthy but slow / Uncertain / Not a realistic path now>
-- Last CI state seen on the default branch: <passing / failing / unknown> (<date>)
-- Unverified assumptions: <list, or "none">
+- Last verified: 2026-12-05 against upstream `4c8b62b4` on `main`
+- Last health check: 2026-12-05, Healthy. Outside feature PRs merged within 1-9 days (#2808, #2859,
+  #2779). Maintainer: `henrygd`; collaborator `svenvg93` triages issues.
 
 ## General
 
 - Upstream: https://github.com/henrygd/beszel
-- Fork: <login>/beszel or "none yet"
-- Clone: `repos/henrygd/beszel` (remotes: `upstream`, `fork`)
-- Default branch:
-- Languages: <primary>, <secondary>
-- Purpose: <one or two lines>
-- Architecture: <one paragraph; details in architecture notes per contribution>
-- Entry points and important modules:
-- Major dependencies:
+- Fork: zrajesh/beszel
+- Clone: `repos/henrygd/beszel` (remotes `upstream`, `fork`; partial clone)
+- Languages: Go (agent, hub on PocketBase), TypeScript/React (site)
 
 ## Development environment
 
-Commands that were run, with result. Anything not run is UNVERIFIED.
-
 ```
-<command>        # VERIFIED <date> / UNVERIFIED
+docker run --rm -v "$PWD":/src -v beszel-gomod:/go/pkg/mod -w /src golang:1.27 go test -tags='testing no_ui' ./agent/btrfs/ ./agent/   # VERIFIED 2026-12-05
 ```
 
-- Runtime versions and package manager:
-- Build / test / lint / format / type-check:
-- Database, Docker, external services, environment variables:
-- Integration tests:
-- Quirks (platform-specific failures, slow suites, required setup):
+- Agent tests for Linux code are `//go:build testing && linux`, so on macOS run them in Docker.
+- Pre-existing: `TestDirectoryIsWritable/non-writable_directory` fails when run as root (Docker);
+  `GOOS=windows go build ./agent/...` needs the LHM .NET artefact.
+- `make lint` runs golangci-lint with defaults (no config file); the tree has ~60 existing findings.
 
-## Engineering conventions
+## Conventions
 
-Directory layout, naming, error handling, logging, API style, database access, validation, testing
-(framework, fixtures, mocks), dependency injection, configuration, code style, docs. Only what's
-non-obvious and useful next time.
-
-## Contribution conventions
-
-- CONTRIBUTING / AGENTS.md / CLAUDE.md:
-- PR template:
-- Issue templates:
-- Commit style (from `git log --no-merges -30 upstream/<default>`):
-  - Subject:
-  - Body:
-  - Issue refs:
-  - Examples:
-- Branch naming:
-- CLA / DCO sign-off:
-- Licence:
-- AI-use policy: <none found / quote and link>. Approved disclosure wording, if any: <exact text>
-- Security reporting:
-- Changelog:
-
-## Maintainers and review
-
-- Who reviews:
-- Response time (with evidence):
-- What they care about / recurring feedback:
-
-## Open questions and known setup problems
-
--
+- Conventional Commits with a scope: `feat(agent): ...`, `fix(site): ...`. Squash-merged with ` (#PR)`.
+- PR template: Description / Documentation / Changelog (Added, Changed, Fixed, Removed) / Screenshots;
+  remove unused sections. Docs live in henrygd/beszel-docs.
+- Code is heavily commented (why, not what); tests use testify with temp-dir fixtures and
+  package-level var overrides (`sysfsPath`, `btrfsFilesystems`), sequential assertions, few tables.
+- AI-use policy: none (checked CONTRIBUTING, PR template, AGENTS.md on 2026-12-05).
 
 ## Contributions
 
 | Issue | PR | Status |
 |---|---|---|
+| [#2756](https://github.com/henrygd/beszel/issues/2756) Btrfs scrub status in Storage Pools | [#2986](https://github.com/henrygd/beszel/pull/2986) | Open, awaiting review (2026-12-05) |
