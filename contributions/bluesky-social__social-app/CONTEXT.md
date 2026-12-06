@@ -1,76 +1,24 @@
 # bluesky-social/social-app
 
-<!-- Repository context. Created by scripts/setup-repo.sh, maintained with
-     workflows/understand-repository.md. Keep it short and scannable; detailed history belongs in the
-     per-issue logs. Mark every command VERIFIED <date> or UNVERIFIED. Delete hints once filled in. -->
-
 ## Freshness
 
-- Last verified: <YYYY-MM-DD> against upstream `<short sha>` on `<default branch>`
-- Last health check: <YYYY-MM-DD>, verdict <Healthy / Healthy but slow / Uncertain / Not a realistic path now>
-- Last CI state seen on the default branch: <passing / failing / unknown> (<date>)
-- Unverified assumptions: <list, or "none">
+- Last verified: 2026-12-06 against upstream `2d7958871` on `main`
+- Health: very active. Most fast merges are staff (ds-boyce, foysalit); about 8 genuine outsiders were
+  merged Sep–Dec 2026, small web fixes in about 2 days (#12548 took 45h).
 
-## General
+## Rules and conventions
 
-- Upstream: https://github.com/bluesky-social/social-app
-- Fork: <login>/social-app or "none yet"
-- Clone: `repos/bluesky-social/social-app` (remotes: `upstream`, `fork`)
-- Default branch:
-- Languages: <primary>, <secondary>
-- Purpose: <one or two lines>
-- Architecture: <one paragraph; details in architecture notes per contribution>
-- Entry points and important modules:
-- Major dependencies:
-
-## Development environment
-
-Commands that were run, with result. Anything not run is UNVERIFIED.
-
-```
-<command>        # VERIFIED <date> / UNVERIFIED
-```
-
-- Runtime versions and package manager:
-- Build / test / lint / format / type-check:
-- Database, Docker, external services, environment variables:
-- Integration tests:
-- Quirks (platform-specific failures, slow suites, required setup):
-
-## Engineering conventions
-
-Directory layout, naming, error handling, logging, API style, database access, validation, testing
-(framework, fixtures, mocks), dependency injection, configuration, code style, docs. Only what's
-non-obvious and useful next time.
-
-## Contribution conventions
-
-- CONTRIBUTING / AGENTS.md / CLAUDE.md:
-- PR template:
-- Issue templates:
-- Commit style (from `git log --no-merges -30 upstream/<default>`):
-  - Subject:
-  - Body:
-  - Issue refs:
-  - Examples:
-- Branch naming:
-- CLA / DCO sign-off:
-- Licence:
-- AI-use policy: <none found / quote and link>. Approved disclosure wording, if any: <exact text>
-- Security reporting:
-- Changelog:
-
-## Maintainers and review
-
-- Who reviews:
-- Response time (with evidence):
-- What they care about / recurring feedback:
-
-## Open questions and known setup problems
-
--
+- README: contributions accepted but "we may not respond"; open an issue and allow discussion first.
+- No written AI rule. AGENTS.md is a guide for agents: React Compiler (no useMemo/useCallback), Lingui
+  `l` macro, single-line `//` or `/* */` for multi-line comments, no Unicode in comments, never run
+  `intl:extract`.
+- Commits: plain capitalised sentences, no prefix. No PR template; outsiders write short paragraphs.
+- Commands: `pnpm typecheck:web`, `pnpm lint`, `pnpm prettier`. With `--ignore-scripts` and Node 26
+  there are hundreds of existing type and lint errors, so compare against upstream. pnpm 12 rewrites
+  pnpm-lock.yaml on every run; restore it before committing.
 
 ## Contributions
 
 | Issue | PR | Status |
 |---|---|---|
+| [#12612](https://github.com/bluesky-social/social-app/issues/12612) "Image saved" toast on web | [#12614](https://github.com/bluesky-social/social-app/pull/12614) | Open, awaiting review (2026-12-06) |
