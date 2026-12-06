@@ -11,6 +11,8 @@
 - PR: <URL / none yet>
 - Branch: `<branch>` (on fork `<login>/<repo>`)
 - Language and area: <e.g. Go, CLI config parsing>
+- Change type: <frontend (web) / frontend (mobile) / frontend (desktop) / backend / docs / tooling>. Any
+  frontend type needs a `## UI verification` record before the PR (POLICIES.md P11)
 - Started: <YYYY-MM-DD>. Submitted: <YYYY-MM-DD / ->. Ended: <YYYY-MM-DD merged / closed / abandoned / ->
 - Status: **<one of: evaluated / repository assessed / investigated / planned / claimed / implementing /
   validated / reviewed / PR drafted / open, awaiting review / changes requested / merged / closed /

@@ -16,7 +16,9 @@ local.
 
 ## Steps
 
-1. **Check the gate.** The review verdict exists and isn't NEEDS CHANGES. Every validation check has a
+1. **Check the gate.** For a frontend change, `scripts/check-ui-verification.sh <issue-log> <branch sha>`
+   must pass (POLICIES.md P11). The PR gate hook runs it again when the PR is opened and blocks it if
+   it fails. Then: The review verdict exists and isn't NEEDS CHANGES. Every validation check has a
    status. If not, go back; don't prepare a PR for an unreviewed branch.
 2. **Re-read the project's PR rules,** even if CONTEXT.md has them, because they change:
    `.github/PULL_REQUEST_TEMPLATE.md` (or `.github/pull_request_template.md`,

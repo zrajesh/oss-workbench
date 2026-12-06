@@ -2,6 +2,19 @@
 
 Notable changes to the workbench itself. Contribution history lives in `contributions/`, not here.
 
+## v2.2 (2026-12-07)
+
+- **P11: frontend changes are verified in the running app.** Web changes in a browser, mobile and
+  desktop changes on an emulator, simulator or device, with a `## UI verification` record in the issue
+  log (surface, how, steps, result, evidence, commit). Added after a Bluesky PR went out with only type
+  checks and lint, and had to be verified in a browser afterwards.
+- **PR gate hook.** `scripts/guard-pr-gate.sh` runs before every shell command and blocks `gh pr create`
+  and `gh api` PR creation when the matching log says `- Change type: frontend...` and
+  `scripts/check-ui-verification.sh` fails, including when the branch moved on after verification.
+  Tests: `scripts/tests/test-pr-gate.sh`.
+- Contribution logs now declare `- Change type:`; the validate, review and prepare-pr workflows and the
+  contribute skill include the step.
+
 ## v2.1 (2026-11-30)
 
 Hardening after independent reviews of the scripts and the workflows, and the first runs on macOS.

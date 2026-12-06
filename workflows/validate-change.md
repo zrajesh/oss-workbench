@@ -39,7 +39,13 @@ Every check gets exactly one status:
    changes, debug output, temporary files, unneeded dependencies (lockfile churn), wrong error
    handling, missing tests, formatting drift, accidental public API changes, secrets, and security
    problems.
-6. **Write the report.** For each check: the exact command, status, the relevant part of the output
+6. **UI verification (any frontend change, POLICIES.md P11).** Run the app from the branch: in a
+   browser for web, on an emulator, simulator or device for mobile and desktop apps. Exercise the
+   change and its error path, and for a behaviour fix do the same steps on the default branch. Take
+   clean screenshots (app only, no tool overlays). Write the `## UI verification` record from
+   `templates/validation-report.md` with the commit you verified. If the app can't run locally, stop
+   and tell the owner.
+7. **Write the report.** For each check: the exact command, status, the relevant part of the output
    (not the whole log), and for failures the reason and whether it's related to the change.
 
 ## Quality gate

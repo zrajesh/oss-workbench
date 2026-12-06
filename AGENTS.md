@@ -83,6 +83,8 @@ trusting old notes.
   the git identity, create the context file.
 - `scripts/install-hooks.sh [--dry-run] <install|uninstall|status> <clone>`: manage the commit-msg
   guard in a clone. Respects `core.hooksPath` and keeps any existing hook as `commit-msg.local`.
+- `scripts/guard-pr-gate.sh` and `scripts/check-ui-verification.sh`: block opening a PR for a frontend
+  change until its issue log records a passing UI verification on the branch tip (POLICIES.md P11).
 - `scripts/guard-ai-text.sh`, `scripts/git-hooks/commit-msg`, `scripts/ai-patterns.txt`: the AI
   branding guards (POLICIES.md P9).
 - `scripts/validate-workbench.sh`: self-check (files, skills wiring, settings, syntax, links,

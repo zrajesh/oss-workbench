@@ -158,3 +158,24 @@ and remove anything that would make them think the change was generated rather t
 - **Do the pass on the final diff**, line by line (`git diff upstream/<default>...HEAD`), after
   validation and before the PR. Record in the review report that it was done and what was cut or
   rewritten.
+
+## P11. Frontend changes are verified in the running app
+
+Passing tests, type checks and lint don't show that a UI change works. Every change a user can see or
+touch is run and checked in the real interface before its PR is opened.
+
+- **Web** (React, Next.js, React Native Web, any browser UI): run the app locally from the PR branch and
+  exercise the change in a browser, including its error path where there is one.
+- **Mobile and desktop apps** (Android, iOS, React Native, Electron, Flutter, ...): run the app locally on
+  an emulator, simulator or device and exercise the change there.
+- Compare with the default branch when the change is a behaviour fix, so before and after are both seen.
+- Record it as `## UI verification` in the issue log (fields in `templates/validation-report.md`):
+  surface, how it was run, steps, result, evidence, and the commit it ran on. Re-verify if the branch
+  changes afterwards.
+- Screenshots or recordings go in the PR when they help the reviewer. They show only the app: no
+  automation overlays, tool names or other extraneous UI, and their metadata is checked before upload.
+- If the app can't be run locally (needs a paid account, hardware, a backend you can't start), stop and
+  tell the owner before opening the PR. Don't call the change verified, and never hide the gap.
+- Enforced by `scripts/guard-pr-gate.sh`, an agent hook that blocks opening a PR for a log whose
+  `- Change type:` starts with `frontend` unless `scripts/check-ui-verification.sh` passes. Like the
+  other guards it's a safeguard, not a security boundary.

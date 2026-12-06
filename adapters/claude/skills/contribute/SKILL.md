@@ -34,7 +34,7 @@ the newest open issue logs in `contributions/` and resume at the stage their sta
 | Investigate, architecture, plan | `workflows/investigate-issue.md`, `workflows/understand-architecture.md`, `workflows/plan-implementation.md` (or the `investigate` skill) | Owner picks between materially different approaches; maintainer agreement where `plan-implementation.md` ("When the owner or maintainer must agree first") requires it |
 | Claim | `CONTRIBUTING_WORKFLOW.md`, "Claiming an issue" | **Yes**: exact comment and issue |
 | Implement | `workflows/implement-change.md` | No (local commits) |
-| Validate and review | `workflows/validate-change.md`, `workflows/review-change.md` (or the `review` skill) | No |
+| Validate and review | `workflows/validate-change.md`, `workflows/review-change.md` (or the `review` skill). Frontend changes also need the `## UI verification` record from a run in a browser, emulator or simulator (POLICIES.md P11) | No |
 | Prepare and publish the PR | `workflows/prepare-pr.md` | **Yes**: fork, push and PR creation, with the exact title and body |
 | Afterwards | `workflows/follow-up.md`, `workflows/handle-review.md` (or the `pr-status` skill) | **Yes** for every push, reply or nudge |
 
