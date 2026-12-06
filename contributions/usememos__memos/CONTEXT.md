@@ -63,4 +63,4 @@ provider changes, CI runs `go test -v -race ./provider/...`, `golangci-lint run`
 
 | Issue | PR | Status |
 |---|---|---|
-| [#6709](https://github.com/usememos/memos/issues/6709) 504 on tag suggestions with a slow local Ollama | - | Claimed 2026-12-05, waiting on approach |
+| [#6709](https://github.com/usememos/memos/issues/6709) 504 on tag suggestions with a slow local Ollama | [#6725](https://github.com/usememos/memos/pull/6725) | Open, awaiting review (2026-12-06) |
