@@ -14,6 +14,7 @@ Updated by the growth loop (POLICIES.md P12) when a contribution is picked, open
 | 2026-12-06 | memos #6709: longer AI timeout for local providers | 1, 4 | [config] [reliability] | merged #6725 | - |
 | 2026-12-12 | Beszel #2101: universal token from TOKEN / TOKEN_FILE | 1-2 | [config] [auth] | open, PR #3033 | [lesson](lessons/beszel-2101.md) |
 | 2026-12-12 | flexprice #2831: p95/p99 percentile aggregation | 3 | [data] | claimed | - |
+| 2026-12-12 | hi-harness #296: output token limit for Codex custom models | 2 | [config] [api] | design question to maintainers | - |
 
 ## Skill coverage
 
