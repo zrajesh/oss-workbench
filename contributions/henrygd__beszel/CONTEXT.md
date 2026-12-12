@@ -38,8 +38,16 @@ docker run --rm -v "$PWD":/src -v beszel-gomod:/go/pkg/mod -w /src golang:1.27 g
 - #2986 (2026-12-09): merged unchanged by henrygd 4 days after opening; questions left in the claim
   comment went unanswered and the safe defaults stood.
 
+## Notes for next time
+
+- Hub tests need `internal/site/dist/index.html` (the Makefile creates it) and tags `testing no_ui`.
+- Real end-to-end: build `./internal/cmd/hub` (`-tags no_ui`) and `./internal/cmd/agent`; give each test agent
+  its own data dir with a `fingerprint` file to act as a separate machine. macOS has no `timeout`.
+- Feature requests with `needs-review` must not get PRs (issue form rule).
+
 ## Contributions
 
 | Issue | PR | Status |
 |---|---|---|
 | [#2756](https://github.com/henrygd/beszel/issues/2756) Btrfs scrub status in Storage Pools | [#2986](https://github.com/henrygd/beszel/pull/2986) | Merged 2026-12-09 |
+| [#2101](https://github.com/henrygd/beszel/issues/2101) Pre-seed universal token from env | - | Reviewed, PR next (2026-12-12) |
