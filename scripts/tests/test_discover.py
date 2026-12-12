@@ -147,6 +147,14 @@ class Issues(unittest.TestCase):
         c = comment("Once that plugin is finished, I\u2019ll submit a PR for this issue.", days=3)
         self.assertFalse(self.ev(issue("x"), [c])[0])
 
+    def test_skill_tags(self):
+        self.assertEqual(d.tag_skills("Add percentile (p95/p99) aggregation type to the ClickHouse query"), ["data"])
+        tags = d.tag_skills("Retry webhook delivery with backoff from a background worker")
+        for tag in ("api", "async", "reliability"):
+            self.assertIn(tag, tags)
+        self.assertIn("auth", d.tag_skills("Set the universal token from an environment variable"))
+        self.assertIn("config", d.tag_skills("Set the universal token from an environment variable"))
+
     def test_backend_filter(self):
         self.assertTrue(d.is_backend("woodpecker-ci/woodpecker Simple yet powerful CI/CD engine docker kubernetes"))
         self.assertTrue(d.is_backend("nestjs api server with postgres"))

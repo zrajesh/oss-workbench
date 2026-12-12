@@ -103,6 +103,26 @@ BLOCK_LABEL_RE = re.compile(
     r"needs.?review|needs.?triage|triage.?needed|question|support|wont.?fix|won't fix|duplicate|invalid|"
     r"stale|blocked|waiting|needs.?info|needs.?design|discussion|not.?planned|on.?hold|declined|"
     r"needs.?(maintainer.?)?decision|needs.?(approval|discussion|feedback)|awaiting", re.I)
+SKILL_TAGS = {
+    "config": r"\benv(ironment)? var|\bconfig(uration)?\b|\bflag\b|\bsetting|\.ya?ml\b|\boption\b",
+    "api": r"\bapi\b|endpoint|\brest\b|graphql|grpc|\brpc\b|webhook|request|response|openapi",
+    "data": r"\bsql\b|query|queries|database|\bdb\b|postgres|mysql|sqlite|clickhouse|aggregat|index|percentile|export|import",
+    "migration": r"migration|schema|column|\btable\b|backfill",
+    "auth": r"\bauth|oauth|oidc|\bsso\b|token|permission|\brole|rbac|login|session",
+    "async": r"\bqueue|\bjob\b|\bjobs\b|worker|cron|schedul|background|async|event bus|pub/?sub",
+    "reliability": r"retry|retries|timeout|idempoten|graceful|shutdown|rate.?limit|backoff|failover|resilien",
+    "performance": r"performance|\bslow\b|latency|\bcache|caching|memory|\bcpu\b|optimi[sz]",
+    "observability": r"metric|prometheus|tracing|\btrace|opentelemetry|\blogs?\b|logging|monitor",
+    "design": r"proposal|\brfc\b|design doc|architecture|refactor|plugin system",
+}
+SKILL_RES = {k: re.compile(v, re.I) for k, v in SKILL_TAGS.items()}
+
+
+def tag_skills(text):
+    """Roadmap skills (growth/ROADMAP.md) an issue's text suggests."""
+    return [k for k, rx in SKILL_RES.items() if rx.search(text or "")]
+
+
 FEATURE_RE = re.compile(r"feat|feature|enhancement|proposal|improvement|request|idea", re.I)
 BUG_RE = re.compile(r"bug|regression|defect|broken", re.I)
 
@@ -396,6 +416,10 @@ def scan_issues(gh, repo, health, a, now):
                 continue
             if a.require_approval and not info["approval"]:
                 continue
+            skills = tag_skills(f"{it.get('title', '')} {it.get('body') or ''} {labels}")
+            if a.skill and not set(a.skill) & set(skills):
+                continue
+            info["skills"] = skills
             age = (now - created).days
             results.append({"repo": repo, "number": it["number"], "title": it["title"], "url": it["html_url"],
                             "age_days": age, "comments": it.get("comments", 0), "score": score_issue(info, health, age),
@@ -429,7 +453,8 @@ def render(report, a):
     for i, it in enumerate(sorted(report["issues"], key=lambda x: -x["score"])[:a.top], 1):
         lines += [f"{i}. **[{it['repo']}#{it['number']}]({it['url']})** {it['title']} (score {it['score']})",
                   f"   - {it['age_days']} days old, {it['comments']} comments, +{it['reactions']}, labels: {', '.join(it['labels']) or 'none'}",
-                  f"   - Maintainer signal: {'; '.join(it['approval']) or 'none yet'}"]
+                  f"   - Maintainer signal: {'; '.join(it['approval']) or 'none yet'}",
+                  f"   - Skills: {' '.join('[' + s + ']' for s in it.get('skills', [])) or '-'}"]
         if it["notes"]:
             lines.append(f"   - Notes: {'; '.join(it['notes'])}")
     if report.get("dropped") and len(report["dropped"]) <= a.show_dropped:
@@ -462,6 +487,8 @@ def main(argv=None):
     p.add_argument("--max-days-since-merge", type=int, default=7)
     p.add_argument("--issue-days", type=int, default=180)
     p.add_argument("--kind", choices=["feature", "bug", "any"], default="feature")
+    p.add_argument("--skill", action="append", default=[], choices=sorted(SKILL_TAGS),
+                   help="only issues tagged with this roadmap skill (growth/ROADMAP.md), repeatable")
     p.add_argument("--require-approval", action="store_true", help="only issues with a maintainer label or comment saying yes")
     p.add_argument("--claim-days", type=int, default=14)
     p.add_argument("--top", type=int, default=15)

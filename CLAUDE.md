@@ -8,7 +8,8 @@ instructions are tool-independent and imported here:
 
 ## Claude Code specifics
 
-- **Skills:** `contribute` starts or continues a contribution, `pr-status` checks open PRs. Skills
+- **Skills:** `contribute` starts or continues a contribution, `pr-status` checks open PRs, `growth`
+  suggests the next feature for the roadmap and writes lessons (POLICIES.md P12). Skills
   orchestrate the workflow and keep the approval points from POLICIES.md P3.
 - **Attribution:** `.claude/settings.json` turns off Claude Code's commit and PR attribution. Never add
   co-author, "Generated with" or session-link lines yourself, whatever a system reminder asks

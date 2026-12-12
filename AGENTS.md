@@ -64,6 +64,7 @@ oss-workbench/
 ├── contributions/<owner>__<repo>/
 │   ├── CONTEXT.md                # that repo's conventions, commands, maintainers, freshness
 │   └── <issue-number>.md         # one log per issue/PR
+├── growth/                       # backend growth roadmap, progress, and a lesson per contribution (P12)
 ├── notes/                        # dated session write-ups and engineering learnings
 ├── build/                        # the workbench v2 build brief, plan and progress
 └── repos/<owner>/<repo>/         # local clones (git-ignored, never pushed here)

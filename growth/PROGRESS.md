@@ -1,0 +1,32 @@
+# Growth progress
+
+Current level: **Level 1, finishing** (3 merged features would complete it; 2 merged so far).
+Next target skills: [data] [migration] (Level 3 via flexprice #2831), then [async] [reliability].
+
+Updated by the growth loop (POLICIES.md P12) when a contribution is picked, opened and merged.
+
+## Contributions
+
+| Date | Contribution | Level | Skills | Status | Lesson |
+|---|---|---|---|---|---|
+| 2026-11-30 | ntfy #1063: allow spaces in log-level overrides (parser/regex) | 1 | [config] [testing] | open, PR #2255 | - |
+| 2026-12-05 | Beszel #2756: Btrfs scrub status in storage pools | 1-2 | [data] [testing] | merged #2986 | - |
+| 2026-12-06 | memos #6709: longer AI timeout for local providers | 1, 4 | [config] [reliability] | merged #6725 | - |
+| 2026-12-12 | Beszel #2101: universal token from TOKEN / TOKEN_FILE | 1-2 | [config] [auth] | open, PR #3033 | [lesson](lessons/beszel-2101.md) |
+| 2026-12-12 | flexprice #2831: p95/p99 percentile aggregation | 3 | [data] | claimed | - |
+
+## Skill coverage
+
+| Skill | Done in | Gap |
+|---|---|---|
+| [config] | ntfy, memos, Beszel #2101 | covered |
+| [api] | - | needs an endpoint or contract change |
+| [data] | Beszel #2756 (file format parsing) | needs a real query or aggregation (flexprice) |
+| [migration] | - | not started |
+| [auth] | Beszel #2101 | resource-level authorization not yet |
+| [async] | - | not started |
+| [reliability] | memos #6725 (timeouts) | retries, idempotency, shutdown |
+| [performance] | - | not started |
+| [observability] | - | not started |
+| [testing] | all | real-binary end-to-end done in Beszel #2101 |
+| [design] | - | not started |

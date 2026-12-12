@@ -179,3 +179,19 @@ touch is run and checked in the real interface before its PR is opened.
 - Enforced by `scripts/guard-pr-gate.sh`, an agent hook that blocks opening a PR for a log whose
   `- Change type:` starts with `frontend` unless `scripts/check-ui-verification.sh` passes. Like the
   other guards it's a safeguard, not a security boundary.
+
+## P12. Contributions build the owner's backend skill
+
+The owner contributes to grow as a backend engineer, following [growth/ROADMAP.md](growth/ROADMAP.md).
+
+- **Picks follow the roadmap.** Suggest features (not bug fixes, unless asked) whose skills match the
+  owner's current level and gaps in [growth/PROGRESS.md](growth/PROGRESS.md), using
+  `scripts/discover.py --backend --skill <tag>`. Give each candidate's skills and why it fits. The owner
+  picks.
+- **No PR without a lesson.** Before a PR is opened, write `growth/lessons/<repo>-<issue>.md` from
+  `templates/lesson.md`: the problem, how that part of the system works, what changed and why,
+  alternatives, concepts, verification, likely reviewer questions with answers, and explain-it-back
+  questions. Only claim what was actually tested. Give the owner the lesson with the PR text, because
+  the PR goes out under their name and they should be able to handle its review.
+- **Track progress.** Add the contribution, its level and skills, and the lesson link to PROGRESS.md
+  when it's picked, opened and merged; move the level up when ROADMAP.md's criteria are met.

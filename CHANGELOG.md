@@ -2,6 +2,13 @@
 
 Notable changes to the workbench itself. Contribution history lives in `contributions/`, not here.
 
+## v2.5 (2026-12-12)
+
+- **Growth loop (POLICIES.md P12).** `growth/ROADMAP.md` (six levels from first features to design and
+  ownership), `growth/PROGRESS.md` (contributions mapped to skills), a lesson per contribution from
+  `templates/lesson.md` before its PR opens, and a `growth` skill. `discover.py` tags issues with
+  roadmap skills and filters with `--skill`.
+
 ## v2.4 (2026-12-12)
 
 - **`scripts/discover.py`.** Repeatable discovery: GitHub repo search, merge health (merges per week,
