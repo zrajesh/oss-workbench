@@ -59,6 +59,12 @@ provider changes, CI runs `go test -v -race ./provider/...`, `golangci-lint run`
 - Competition: easy issues are often fixed within a day, frequently by the reporter. Check for PRs right
   before claiming.
 
+## Review history
+
+- #6725 (2026-12-07): merged unchanged by boojack ~16h after opening; CodeRabbit runs on every PR;
+  first-time contributor CI needs a maintainer click. An unanswered design question in a claim
+  comment didn't block anything: opening the PR with the smaller option worked.
+
 ## Contributions
 
 | Issue | PR | Status |

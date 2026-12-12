@@ -17,6 +17,11 @@
   there are hundreds of existing type and lint errors, so compare against upstream. pnpm 12 rewrites
   pnpm-lock.yaml on every run; restore it before committing.
 
+## Review history
+
+- #12614 (2026-12-07): closed without comment after a near-identical later PR (#12615) was merged the
+  same day. Outsider CI waits for approval; staff pick whichever PR they see first.
+
 ## Contributions
 
 | Issue | PR | Status |

@@ -40,6 +40,9 @@ maintainer's reason, not softened. Career notes never overstate impact. Local on
 
 ## Quality gate
 
+Enforced: `scripts/validate-workbench.sh` fails when a log whose status is merged, closed, abandoned or
+stopped has no `## Learning` section with real content.
+
 The issue log has an outcome with a date and a reason; CONTEXT.md reflects what was learned; no lesson
 is claimed that the record doesn't support.
 

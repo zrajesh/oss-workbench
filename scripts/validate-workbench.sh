@@ -165,7 +165,29 @@ v="$(get links)"; [[ -z "$v" ]] && pass "local Markdown links resolve" || fail "
 v="$(get refs)"; [[ -z "$v" ]] && pass "path references to workbench files resolve" || fail "missing referenced files: ${v//|/; }"
 v="$(get privacy)"; [[ -z "$v" ]] && pass "privacy scan: no personal emails, git email or tokens in tracked files" || fail "privacy: ${v//|/; }"
 
-# 9. Tests
+# 9. Learning loop: a finished contribution has its lessons recorded (workflows/learn-from-contribution.md)
+check_learning() {
+  python3 - <<'EOF'
+import glob, re
+missing = []
+for path in sorted(glob.glob("contributions/*/[0-9]*.md")):
+    text = open(path, encoding="utf-8").read()
+    status = re.search(r"^- Status: \*\*([^*]+)\*\*", text, re.M)
+    if not status or not re.match(r"(merged|closed|abandoned|stopped)", status.group(1).strip().lower()):
+        continue
+    section = re.search(r"^## Learning[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    body = re.sub(r"<!--.*?-->", "", section.group(1), flags=re.S) if section else ""
+    real = [l for l in body.splitlines() if l.strip() and not re.search(r"<[^>]+>", l)]
+    if not real:
+        missing.append(path)
+print("|".join(missing))
+EOF
+}
+v="$(check_learning)"
+[[ -z "$v" ]] && pass "learning recorded for every finished contribution" \
+  || fail "finished contributions without a ## Learning section (run workflows/learn-from-contribution.md): ${v//|/; }"
+
+# 10. Tests
 if [[ $run_tests -eq 1 ]]; then
   if out="$(scripts/tests/run-all.sh 2>&1)"; then
     pass "tests: $(printf '%s\n' "$out" | grep -E '^test-' | tr '\n' ' ')"

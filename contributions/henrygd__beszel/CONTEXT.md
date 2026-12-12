@@ -33,6 +33,11 @@ docker run --rm -v "$PWD":/src -v beszel-gomod:/go/pkg/mod -w /src golang:1.27 g
   package-level var overrides (`sysfsPath`, `btrfsFilesystems`), sequential assertions, few tables.
 - AI-use policy: none (checked CONTRIBUTING, PR template, AGENTS.md on 2026-12-05).
 
+## Review history
+
+- #2986 (2026-12-09): merged unchanged by henrygd 4 days after opening; questions left in the claim
+  comment went unanswered and the safe defaults stood.
+
 ## Contributions
 
 | Issue | PR | Status |

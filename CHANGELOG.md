@@ -2,6 +2,13 @@
 
 Notable changes to the workbench itself. Contribution history lives in `contributions/`, not here.
 
+## v2.3 (2026-12-12)
+
+- **Learning loop enforced.** `validate-workbench.sh` fails when a merged, closed, abandoned or stopped
+  issue log has no real `## Learning` section; the pr-status skill runs learn-from-contribution for every
+  ended PR before reporting it. Backfilled memos #6709, beszel #2756 and bluesky #12612, with five new
+  notes and review history in each CONTEXT.md.
+
 ## v2.2 (2026-12-07)
 
 - **P11: frontend changes are verified in the running app.** Web changes in a browser, mobile and

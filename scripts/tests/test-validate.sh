@@ -74,6 +74,10 @@ expect_fail "gitignore" "$d" "doesn't ignore repos/"
 d="$(fresh import)"; echo "@NOPE.md" >> "$d/CLAUDE.md"
 expect_fail "CLAUDE.md import" "$d" "imports missing"
 
+d="$(fresh learning)"; mkdir -p "$d/contributions/acme__widget"
+printf '# acme/widget#1: x\n\n- Status: **merged**. Merged 2026-12-01.\n\n## Learning\n\n- Root cause and fix: <...>\n' > "$d/contributions/acme__widget/1.md"
+expect_fail "finished contribution without learning" "$d" "without a ## Learning"
+
 d="$(fresh required)"; rm "$d/POLICIES.md"
 expect_fail "required file" "$d" "missing: POLICIES.md"
 
