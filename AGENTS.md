@@ -87,6 +87,8 @@ trusting old notes.
   change until its issue log records a passing UI verification on the branch tip (POLICIES.md P11).
 - `scripts/guard-ai-text.sh`, `scripts/git-hooks/commit-msg`, `scripts/ai-patterns.txt`: the AI
   branding guards (POLICIES.md P9).
+- `scripts/discover.py`: finds repos that merge outsiders often and fast, checks their policies, and ranks
+  free issues with maintainer approval (`--help`; [workflows/discover-issues.md](workflows/discover-issues.md)).
 - `scripts/validate-workbench.sh`: self-check (files, skills wiring, settings, syntax, links,
   references, privacy scan, tests). Run it before pushing changes to the workbench.
 - `scripts/validate-environment.sh`: checks this machine has bash, git, python3, gh and an identity.

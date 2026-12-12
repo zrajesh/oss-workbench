@@ -21,7 +21,8 @@ it, use the defaults in `workflows/discover-issues.md` and say which defaults yo
 
 1. For each repository involved, read `contributions/<owner>__<repo>/CONTEXT.md` if it exists, and
    check its health verdict's date.
-2. Run the workflow. Use `gh api` REST calls (they work wherever `gh` is logged in). Run the
+2. Run `scripts/discover.py` first (options in `workflows/discover-issues.md`), then the workflow on its
+   top picks. Use `gh api` REST calls (they work wherever `gh` is logged in). Run the
    competition check for every candidate before ranking it.
 3. Present the ranked table and per-candidate blocks from `workflows/discover-issues.md`, or the
    evaluation from `templates/issue-evaluation.md`. Mark facts verified or assumed.

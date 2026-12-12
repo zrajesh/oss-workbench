@@ -2,6 +2,14 @@
 
 Notable changes to the workbench itself. Contribution history lives in `contributions/`, not here.
 
+## v2.4 (2026-12-12)
+
+- **`scripts/discover.py`.** Repeatable discovery: GitHub repo search, merge health (merges per week,
+  merge days, days since last merge, outside authors, median time to merge, top author share, outside
+  PRs closed unmerged), policy checks, and issue scanning for maintainer approval, claims in the body,
+  form and comments, blocking labels and linked PRs. Cached, read-only, offline tests in
+  `scripts/tests/test_discover.py` (run by `test-discover.sh`).
+
 ## v2.3 (2026-12-12)
 
 - **Learning loop enforced.** `validate-workbench.sh` fails when a merged, closed, abandoned or stopped
