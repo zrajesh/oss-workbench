@@ -7,6 +7,11 @@ through open source contributions in Go and Node/TypeScript. Progress is tracked
 Each level names the skills it builds, the kinds of features that train them, and what has to be true
 to move up. Skill tags (in brackets) are the ones `scripts/discover.py --skill` understands.
 
+**Product backends first (owner's decision, 2026-12-12).** Through Level 3, pick features in product
+backends: services with users, an HTTP API and a database (self-hosted apps, SaaS backends, CMSs, API
+servers). Infrastructure and DevOps tools (container orchestration, proxies, operators, agent harnesses)
+wait until Level 4, when the owner has built the kind of services they manage.
+
 ## Level 1: Working in a real codebase
 
 Skills: reading an unfamiliar code path end to end, project conventions, configuration and startup,
