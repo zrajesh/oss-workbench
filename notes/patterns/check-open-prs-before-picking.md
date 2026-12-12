@@ -17,3 +17,8 @@ AI-assisted and often from the reporter.
   drive-by PRs are rare and a careful fix stands out.
 - A slower, single-maintainer project (ntfy) had unclaimed backend issues but reviews backend PRs
   slowly; plan for a two-to-three-week wait rather than nudging early.
+
+**Also read the issue body (2026-12-12).** Two picks were dropped after scanning only comments: k9s
+#4463 said "I'd like to send the PR myself" in the description, and Beszel #2941 had ticked "Would you
+like to implement this? Yes" plus a form rule against PRs while `needs-review` is set. Scan the body
+and the issue form answers, not just the comments.

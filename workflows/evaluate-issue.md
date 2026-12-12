@@ -24,6 +24,10 @@ approval needed. Never comment or claim at this stage.
    - Linked PRs and branches: the issue's timeline,
      `gh api "repos/O/R/issues/<N>/timeline?per_page=100" --jq '.[] | select(.event=="cross-referenced" or .event=="connected") | .source.issue.html_url // .event'`.
    - Claims in comments ("I'll take this", "working on it") and their dates; assignees.
+   - Claims in the issue text itself: reporters often write "I'd like to send the PR myself" or tick
+     "Would you like to implement this? Yes" in the form. That's a claim dated at the issue's creation.
+   - Project rules in the issue form, e.g. "nobody should open a pull request while the `needs-review`
+     label is applied" (Beszel). Check the labels against them.
    - Read any competing PR's diff and review comments. Why did it stall? Was the approach rejected?
    - Respect the project's assignment rules. Unassigned doesn't mean available.
 3. **Is it still real?** Check whether a merged PR or a later commit already fixed it
