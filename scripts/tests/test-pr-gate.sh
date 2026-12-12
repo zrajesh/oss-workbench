@@ -101,6 +101,15 @@ expect block "UI verification without evidence" "$create"
 
 expect block "gh api POST without a head field" 'gh api -X POST repos/acme/widget/pulls -f title=t -f base=main'
 
+# A PR body written in a heredoc with apostrophes, then a quoted head (a real false block, 2026-12-12).
+heredoc_pr=$'cat > b.md <<\'EOF\'\nIt\'s the agent\'s token, that\'s all.\nEOF\n'"gh api -X POST repos/acme/widget/pulls -f title='Fix it' -f head='me:fix-toast' -f base=main -F body=@b.md"
+write_log backend
+expect allow "heredoc with apostrophes, backend" "$heredoc_pr"
+write_log "frontend (web)"
+expect block "heredoc with apostrophes, frontend unverified" "$heredoc_pr"
+write_log "frontend (web)" "$(ui PASSED "$(git -C "$clone" rev-parse HEAD)")"
+expect allow "heredoc with apostrophes, frontend verified" "$heredoc_pr"
+
 # The checker on its own.
 set +e
 "$checker" >/dev/null 2>&1; [[ $? -eq 64 ]] && ok || bad "checker usage error exit code"

@@ -59,12 +59,14 @@ def repo_from_clone(where):
             return m.group(1) + "/" + m.group(2)
     return ""
 
+# Heredoc bodies are text, not commands, and an apostrophe in one breaks shlex.
+cmd = re.sub(r"<<-?\s*([\x27\x22]?)(\w+)\1[^\n]*\n.*?\n\s*\2\s*(\n|$)", "\n", cmd, flags=re.S)
 try:
     lex = shlex.shlex(cmd, posix=True, punctuation_chars=";&|")
     lex.whitespace_split = True
     tokens = list(lex)
 except ValueError:
-    tokens = cmd.split()
+    tokens = [t.strip("\x27\x22") for t in cmd.split()]
 
 segments, cur = [], []
 for t in tokens:
