@@ -49,7 +49,9 @@ Never invent issues or repository data. Never recommend an issue just because it
      in evaluate-issue step 6). A stalled PR or stale claim isn't an automatic drop: keep it if the
      issue is otherwise strong and let the evaluation look at why it stalled.
    - Drop repositories where the owner already has an open contribution (POLICIES.md P4.4).
-   - Drop repositories that are archived or obviously not merging outside PRs.
+   - Drop repositories that are archived or obviously not merging outside PRs. Read the current
+     CONTRIBUTING.md first: some projects stop taking code PRs (listmonk, November 2026) while still
+     merging docs and translations, which inflates their outsider merge numbers.
 4. **Evaluate the survivors** with [`evaluate-issue.md`](evaluate-issue.md). Read the full issue and
    comments; run the competition check; use or refresh repository health.
 5. **Rank** by score, but read the scores critically: a 72 with verified reproduction and an active
