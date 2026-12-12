@@ -37,4 +37,4 @@ docker run --rm -v "$PWD":/src -v beszel-gomod:/go/pkg/mod -w /src golang:1.27 g
 
 | Issue | PR | Status |
 |---|---|---|
-| [#2756](https://github.com/henrygd/beszel/issues/2756) Btrfs scrub status in Storage Pools | [#2986](https://github.com/henrygd/beszel/pull/2986) | Open, awaiting review (2026-12-05) |
+| [#2756](https://github.com/henrygd/beszel/issues/2756) Btrfs scrub status in Storage Pools | [#2986](https://github.com/henrygd/beszel/pull/2986) | Merged 2026-12-09 |

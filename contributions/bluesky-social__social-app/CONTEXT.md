@@ -21,4 +21,4 @@
 
 | Issue | PR | Status |
 |---|---|---|
-| [#12612](https://github.com/bluesky-social/social-app/issues/12612) "Image saved" toast on web | [#12614](https://github.com/bluesky-social/social-app/pull/12614) | Open, awaiting review (2026-12-06) |
+| [#12612](https://github.com/bluesky-social/social-app/issues/12612) "Image saved" toast on web | [#12614](https://github.com/bluesky-social/social-app/pull/12614) | Closed 2026-12-07 (duplicate #12615 merged instead) |
