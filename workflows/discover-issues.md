@@ -28,6 +28,7 @@ form answers and comments), blocking labels and linked PRs.
 ```bash
 scripts/discover.py                                   # Go/TypeScript/JavaScript, 1k-30k stars
 scripts/discover.py --lang go --require-approval      # only issues a maintainer said yes to
+scripts/discover.py --backend                         # backend, server, CLI and infra projects only
 scripts/discover.py --repos usememos/memos,henrygd/beszel --kind any
 scripts/discover.py --out notes/discovery-$(date +%F).md
 ```

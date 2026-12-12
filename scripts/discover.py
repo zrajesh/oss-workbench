@@ -43,6 +43,15 @@ NON_CODE_TITLE_RE = re.compile(
     r"|\b(readme|typo|translation|translations|deploy button|bump .* from)\b", re.I)
 OUTSIDE = {"CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", "FIRST_TIMER", "NONE"}
 MAINTAINER = {"OWNER", "MEMBER", "COLLABORATOR"}
+BACKEND_RE = re.compile(
+    r"backend|server|api\b|apis\b|self-hosted|selfhosted|database|\bsql\b|postgres|mysql|sqlite|redis|queue|"
+    r"worker|cli\b|command-line|devops|kubernetes|k8s|docker|monitor|observability|logs?\b|metrics|"
+    r"automation|workflow|auth|identity|oauth|cms|headless|webhook|scheduler|cron|proxy|gateway|"
+    r"storage|s3|backup|sync|notification|nestjs|express|fastify|graphql|grpc|microservice", re.I)
+UI_ONLY_RE = re.compile(
+    r"react component|ui (library|kit|components?)|design system|css|charts?\b|chart library|animation|"
+    r"3d engine|game engine|icons?\b|browser extension|chrome extension|theme|vscode extension|"
+    r"translator|blog", re.I)
 EXCLUDE_REPO_RE = re.compile(
     r"awesome|curated list|list of|tutorial|course|interview|roadmap|cheat ?sheet|boilerplate|"
     r"starter|template|example|learn|exercises|homework|book", re.I)
@@ -84,11 +93,15 @@ APPROVE_RE = re.compile(
 REJECT_RE = re.compile(
     r"\bwon'?t (fix|do|add|implement|support)\b|\bnot planned\b|\bout of scope\b|\bnot interested\b"
     r"|\bno plans? to\b|\bdon'?t (want|plan) to (add|support)\b|\bwe'?re not going to\b|\bdecline", re.I)
+DOUBT_RE = re.compile(
+    r"is this really|not (sure|convinced)|i don'?t think (we|this|that|it)|i'?m (hesitant|skeptical)"
+    r"|not a (good )?fit|rather not|prefer not", re.I)
 APPROVE_LABEL_RE = re.compile(
     r"accepted|approved|help.?wanted|pr.?welcome|up.?for.?grabs|good.?first|contributions.?welcome|ready", re.I)
 BLOCK_LABEL_RE = re.compile(
     r"needs.?review|needs.?triage|triage.?needed|question|support|wont.?fix|won't fix|duplicate|invalid|"
-    r"stale|blocked|waiting|needs.?info|needs.?design|discussion|not.?planned|on.?hold|declined", re.I)
+    r"stale|blocked|waiting|needs.?info|needs.?design|discussion|not.?planned|on.?hold|declined|"
+    r"needs.?(maintainer.?)?decision|needs.?(approval|discussion|feedback)|awaiting", re.I)
 FEATURE_RE = re.compile(r"feat|feature|enhancement|proposal|improvement|request|idea", re.I)
 BUG_RE = re.compile(r"bug|regression|defect|broken", re.I)
 
@@ -148,7 +161,11 @@ def parse_time(s):
 
 # ---------------------------------------------------------------- stage 1: candidate repos
 
-def search_repos(gh, langs, min_stars, max_stars, pushed_days, topics):
+def is_backend(text):
+    return bool(BACKEND_RE.search(text)) and not UI_ONLY_RE.search(text)
+
+
+def search_repos(gh, langs, min_stars, max_stars, pushed_days, topics, backend=False):
     since = (dt.date.today() - dt.timedelta(days=pushed_days)).isoformat()
     edges = [min_stars]
     for e in (3000, 8000, 20000):
@@ -166,6 +183,8 @@ def search_repos(gh, langs, min_stars, max_stars, pushed_days, topics):
                 for r in data.get("items", []):
                     text = f"{r.get('full_name','')} {r.get('description') or ''} {' '.join(r.get('topics') or [])}"
                     if r.get("is_template") or EXCLUDE_REPO_RE.search(text):
+                        continue
+                    if backend and not is_backend(text):
                         continue
                     found[r["full_name"]] = {"stars": r["stargazers_count"], "language": r.get("language") or lang,
                                              "description": (r.get("description") or "")[:100]}
@@ -301,7 +320,7 @@ def evaluate_issue(issue, comments, xref_open_prs, xref_closed_prs, now=None, cl
         if assoc in MAINTAINER:
             if REJECT_RE.search(text):
                 return False, dict(info, reason="maintainer declined: " + snippet(text, REJECT_RE))
-            if APPROVE_RE.search(text):
+            if APPROVE_RE.search(text) and not DOUBT_RE.search(text):
                 info["approval"].append(f"{c['user']['login']}: \"{snippet(text, APPROVE_RE)}\"")
         elif CLAIM_RE.search(text):
             claimed_at = max(claimed_at, when) if claimed_at else when
@@ -424,6 +443,8 @@ def main(argv=None):
     p.add_argument("--min-stars", type=int, default=1000)
     p.add_argument("--max-stars", type=int, default=30000)
     p.add_argument("--pushed-days", type=int, default=7)
+    p.add_argument("--backend", action="store_true",
+                   help="keep backend, server, CLI and infra projects; skip UI-only libraries and extensions")
     p.add_argument("--topic", action="append", default=[], help="repo topic to require, repeatable (e.g. self-hosted)")
     p.add_argument("--repos", default="", help="comma-separated owner/repo list or a file with one per line")
     p.add_argument("--max-repos", type=int, default=400)
@@ -459,7 +480,7 @@ def main(argv=None):
                         "description": (info.get("description") or "")[:100]}
     else:
         gh.log("stage 1: searching repos")
-        repos = search_repos(gh, a.lang, a.min_stars, a.max_stars, a.pushed_days, a.topic)
+        repos = search_repos(gh, a.lang, a.min_stars, a.max_stars, a.pushed_days, a.topic, a.backend)
     names = sorted(repos, key=lambda n: -repos[n]["stars"])[:a.max_repos]
     gh.log(f"stage 2: merge health for {len(names)} repos")
 

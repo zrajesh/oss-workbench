@@ -136,6 +136,19 @@ class Issues(unittest.TestCase):
         self.assertGreater(d.score_issue(approved, fast, 30), d.score_issue(plain, fast, 30))
         self.assertGreater(d.score_issue(plain, fast, 30), d.score_issue(plain, slow, 30))
 
+    def test_doubt_is_not_approval(self):
+        keep, info = self.ev(issue("x"), [comment("Is this really a good idea? I don't think we need it.", assoc="MEMBER")])
+        self.assertEqual(info["approval"], [])
+
+    def test_maintainer_decision_label_blocks(self):
+        self.assertFalse(self.ev(issue("x", labels=["enhancement", "needs:maintainer-decision"]))[0])
+
+    def test_backend_filter(self):
+        self.assertTrue(d.is_backend("woodpecker-ci/woodpecker Simple yet powerful CI/CD engine docker kubernetes"))
+        self.assertTrue(d.is_backend("nestjs api server with postgres"))
+        self.assertFalse(d.is_backend("recharts/recharts Redefined chart library built with React and D3"))
+        self.assertFalse(d.is_backend("fishjar/kiss-translator browser extension translator"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
