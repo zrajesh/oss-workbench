@@ -80,7 +80,8 @@ CLAIM_RE = re.compile(
     r"|\bi(?:'ll| will| can| could) (send|open|submit|work on|implement|take|pick up|tackle)\b[^.\n]{0,30}"
     r"(pr|pull request|this|it|fix|feature|that)"
     r"|\b(working on (this|it|a fix|a pr))\b|\bi'?m (on it|working on)\b|\bassign (it |this )?(to )?me\b"
-    r"|\bcan i (work on|take|pick)\b|\bi have (a|an open) (pr|fix|branch)\b|\bhappy to (send|open|submit) (a |the )?(pr|pull request)",
+    r"|\bcan i (work on|take|pick)\b|\bi have (a|an open) (pr|fix|branch)\b|\bhappy to (send|open|submit) (a |the )?(pr|pull request)"
+    r"|\bi(?:'ll| will) (send|open|submit) (a |the )?(pr|pull request)",
     re.I)
 FORM_IMPLEMENT_RE = re.compile(
     r"would you like to (implement|work on) this\??\s*\n+\s*(yes|maybe)", re.I)
@@ -293,11 +294,16 @@ def fetch_policy_text(gh, repo):
 
 # ---------------------------------------------------------------- stage 4: issues
 
+def plain(text):
+    """Curly quotes to straight ones, so "I’ll" matches like "I'll"."""
+    return (text or "").replace("\u2019", "'").replace("\u2018", "'").replace("\u201c", '"').replace("\u201d", '"')
+
+
 def evaluate_issue(issue, comments, xref_open_prs, xref_closed_prs, now=None, claim_days=14):
     """Pure: decides whether an issue is free and wanted. Returns (keep, info)."""
     now = now or dt.datetime.now(dt.timezone.utc)
     labels = [l["name"] for l in issue.get("labels", [])]
-    body = issue.get("body") or ""
+    body = plain(issue.get("body"))
     created = parse_time(issue["created_at"])
     info = {"labels": labels, "approval": [], "notes": [], "reactions": (issue.get("reactions") or {}).get("+1", 0)}
 
@@ -315,7 +321,7 @@ def evaluate_issue(issue, comments, xref_open_prs, xref_closed_prs, now=None, cl
         info["notes"].append("reporter wants to implement it")
     for c in comments:
         assoc = c.get("author_association")
-        text = c.get("body") or ""
+        text = plain(c.get("body"))
         when = parse_time(c["created_at"])
         if assoc in MAINTAINER:
             if REJECT_RE.search(text):

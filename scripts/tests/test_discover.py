@@ -143,6 +143,10 @@ class Issues(unittest.TestCase):
     def test_maintainer_decision_label_blocks(self):
         self.assertFalse(self.ev(issue("x", labels=["enhancement", "needs:maintainer-decision"]))[0])
 
+    def test_curly_apostrophe_claim(self):
+        c = comment("Once that plugin is finished, I\u2019ll submit a PR for this issue.", days=3)
+        self.assertFalse(self.ev(issue("x"), [c])[0])
+
     def test_backend_filter(self):
         self.assertTrue(d.is_backend("woodpecker-ci/woodpecker Simple yet powerful CI/CD engine docker kubernetes"))
         self.assertTrue(d.is_backend("nestjs api server with postgres"))
