@@ -15,7 +15,7 @@ Updated by the growth loop (POLICIES.md P12) when a contribution is picked, open
 | 2026-12-12 | Beszel #2101: universal token from TOKEN / TOKEN_FILE | 1-2 | [config] [auth] | open, PR #3033 | [lesson](lessons/beszel-2101.md) |
 | 2026-12-12 | flexprice #2831: p95/p99 percentile aggregation | 3 | [data] | claimed | - |
 | 2026-12-12 | hi-harness #296: output token limit for Codex custom models | 2 | [config] [api] | design question to maintainers | - |
-| 2026-12-12 | Miniflux #4583: per-feed limit on stored entries | 3 | [data] [migration] [api] | design proposal posted | - |
+| 2026-12-12 | Miniflux #4583: per-feed limit on stored entries | 3 | [data] [migration] [api] | open, PR #4783 | [lesson](lessons/miniflux-4583.md) |
 
 ## Skill coverage
 
