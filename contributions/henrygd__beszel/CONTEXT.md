@@ -50,4 +50,4 @@ docker run --rm -v "$PWD":/src -v beszel-gomod:/go/pkg/mod -w /src golang:1.27 g
 | Issue | PR | Status |
 |---|---|---|
 | [#2756](https://github.com/henrygd/beszel/issues/2756) Btrfs scrub status in Storage Pools | [#2986](https://github.com/henrygd/beszel/pull/2986) | Merged 2026-12-09 |
-| [#2101](https://github.com/henrygd/beszel/issues/2101) Pre-seed universal token from env | - | Reviewed, PR next (2026-12-12) |
+| [#2101](https://github.com/henrygd/beszel/issues/2101) Pre-seed universal token from env | [#3033](https://github.com/henrygd/beszel/pull/3033) | Open, awaiting review (2026-12-12) |
