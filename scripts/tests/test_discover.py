@@ -3,8 +3,14 @@
 import argparse
 import datetime as dt
 import importlib.util
+import hashlib
+import json
 import os
+import shutil
+import tempfile
+import time
 import unittest
+from unittest import mock
 
 here = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("discover", os.path.join(here, "..", "discover.py"))
@@ -160,6 +166,66 @@ class Issues(unittest.TestCase):
         self.assertTrue(d.is_backend("nestjs api server with postgres"))
         self.assertFalse(d.is_backend("recharts/recharts Redefined chart library built with React and D3"))
         self.assertFalse(d.is_backend("fishjar/kiss-translator browser extension translator"))
+
+
+class ListsAndCache(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+
+    def write(self, name, text):
+        path = os.path.join(self.dir, name)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        return path
+
+    def test_read_list_strips_comments_and_case(self):
+        path = self.write("l.txt", "# header\n\nOwner/Repo   # needs disclosure\nother/repo#12\n")
+        self.assertEqual(d.read_list(path), {"owner/repo": "needs disclosure", "other/repo#12": ""})
+        self.assertEqual(d.read_list(os.path.join(self.dir, "missing.txt")), {})
+
+    def test_skipped_issue(self):
+        skip = {"owner/repo": "disclosure", "other/repo#12": "taken"}
+        self.assertEqual(d.skipped_issue(skip, "Owner/Repo", 5), "disclosure")
+        self.assertEqual(d.skipped_issue(skip, "other/repo", 12), "taken")
+        self.assertIsNone(d.skipped_issue(skip, "other/repo", 13))
+
+    def test_repo_data_cached_longer_than_issues(self):
+        gh = d.GitHub(self.dir, cache_hours=12, repo_cache_hours=168)
+        for path in ("repos/a/b", "repos/a/b/issues"):
+            key = hashlib.sha256(json.dumps([path, []]).encode()).hexdigest()
+            cached = self.write(key + ".json", json.dumps({"path": path}))
+            day_old = time.time() - 24 * 3600
+            os.utime(cached, (day_old, day_old))
+        self.assertEqual(gh.get("repos/a/b", slow=True), {"path": "repos/a/b"})
+        self.assertEqual(gh.calls, 0)
+        with mock.patch.object(d.subprocess, "run", return_value=mock.Mock(returncode=0, stdout="[]", stderr="")):
+            self.assertEqual(gh.get("repos/a/b/issues"), [])
+        self.assertEqual(gh.calls, 1)
+
+    def test_not_found_is_cached(self):
+        gh = d.GitHub(self.dir, cache_hours=12, repo_cache_hours=168)
+        missing = mock.Mock(returncode=1, stdout="", stderr="gh: Not Found (HTTP 404)")
+        with mock.patch.object(d.subprocess, "run", return_value=missing) as run:
+            self.assertIsNone(gh.get("repos/a/b/contents/AGENTS.md", slow=True))
+            self.assertIsNone(gh.get("repos/a/b/contents/AGENTS.md", slow=True))
+        self.assertEqual(run.call_count, 1)
+
+    def test_prune_removes_only_expired_files(self):
+        gh = d.GitHub(self.dir, cache_hours=12, repo_cache_hours=168)
+        fresh, old = self.write("fresh.json", "{}"), self.write("old.json", "{}")
+        eight_days = time.time() - 8 * 24 * 3600
+        os.utime(old, (eight_days, eight_days))
+        self.assertEqual(gh.prune(), 1)
+        self.assertTrue(os.path.exists(fresh))
+        self.assertFalse(os.path.exists(old))
+
+    def test_shipped_lists_parse(self):
+        for path in (d.WATCHLIST, d.SKIPLIST):
+            entries = d.read_list(path)
+            self.assertTrue(entries, path)
+            for entry in entries:
+                self.assertRegex(entry, r"^[\w.-]+/[\w.-]+(#\d+)?$", path)
 
 
 if __name__ == "__main__":

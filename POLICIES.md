@@ -184,10 +184,10 @@ touch is run and checked in the real interface before its PR is opened.
 
 The owner contributes to grow as a backend engineer, following [growth/ROADMAP.md](growth/ROADMAP.md).
 
-- **Picks follow the roadmap.** Suggest features (not bug fixes, unless asked) whose skills match the
-  owner's current level and gaps in [growth/PROGRESS.md](growth/PROGRESS.md), using
-  `scripts/discover.py --backend --skill <tag>`. Give each candidate's skills and why it fits. The owner
-  picks.
+- **Picks are good features, not gap-fillers.** Suggest small-to-medium backend features (not bug
+  fixes, unless asked) in repos that merge outside contributors quickly. Don't filter or rank by the
+  skill gaps in [growth/PROGRESS.md](growth/PROGRESS.md): they fill as contributions accumulate (owner's
+  decision, 2026-12-20). Give each candidate's skills and why it's a good pick. The owner picks.
 - **No PR without a lesson.** Before a PR is opened, write `growth/lessons/<repo>-<issue>.md` from
   `templates/lesson.md`: the problem, how that part of the system works, what changed and why,
   alternatives, concepts, verification, likely reviewer questions with answers, and explain-it-back

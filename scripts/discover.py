@@ -20,7 +20,10 @@ Stages (workflows/discover-issues.md explains how to read the output):
      maintainer approval from labels or comments. Then ranked.
 
 Everything is read-only. It needs `gh` (logged in) and python3. Responses are cached in
---cache-dir for --cache-hours so reruns are cheap. Size can't be judged automatically: check the
+--cache-dir: issues for --cache-hours, repo details, merge history and policy files for
+--repo-cache-hours, since those change slowly. Expired cache files are deleted on each run.
+--watchlist checks only the repos in discover/watchlist.txt; repos and issues in discover/skip.txt
+are never reported. Size can't be judged automatically: check the
 files a feature would touch before picking it (workflows/evaluate-issue.md).
 """
 
@@ -130,19 +133,33 @@ BUG_RE = re.compile(r"bug|regression|defect|broken", re.I)
 # ---------------------------------------------------------------- GitHub access with a cache
 
 class GitHub:
-    def __init__(self, cache_dir, cache_hours, verbose=False):
+    def __init__(self, cache_dir, cache_hours, verbose=False, repo_cache_hours=None):
         self.cache_dir = cache_dir
         self.ttl = cache_hours * 3600
+        self.repo_ttl = (repo_cache_hours if repo_cache_hours is not None else cache_hours) * 3600
         self.verbose = verbose
         self.calls = 0
         if cache_dir:
             os.makedirs(cache_dir, exist_ok=True)
 
-    def get(self, path, params=None, search=False):
+    def prune(self, now=None):
+        """Delete cache files older than the longest TTL; they can never be read again."""
+        if not self.cache_dir:
+            return 0
+        now = now or time.time()
+        removed = 0
+        for entry in os.scandir(self.cache_dir):
+            if entry.name.endswith(".json") and now - entry.stat().st_mtime >= max(self.ttl, self.repo_ttl):
+                os.remove(entry.path)
+                removed += 1
+        return removed
+
+    def get(self, path, params=None, search=False, slow=False):
         params = params or {}
         key = hashlib.sha256(json.dumps([path, sorted(params.items())]).encode()).hexdigest()
         cache_file = os.path.join(self.cache_dir, key + ".json") if self.cache_dir else None
-        if cache_file and os.path.exists(cache_file) and time.time() - os.path.getmtime(cache_file) < self.ttl:
+        ttl = self.repo_ttl if slow else self.ttl
+        if cache_file and os.path.exists(cache_file) and time.time() - os.path.getmtime(cache_file) < ttl:
             with open(cache_file, encoding="utf-8") as fh:
                 return json.load(fh)
         args = ["gh", "api", "-X", "GET", path, "-H", "Accept: application/vnd.github+json"]
@@ -166,6 +183,9 @@ class GitHub:
                 time.sleep(wait)
                 continue
             if "404" in err or "Not Found" in err:
+                if cache_file:
+                    with open(cache_file, "w", encoding="utf-8") as fh:
+                        json.dump(None, fh)
                 return None
             self.log(f"gh api {path} failed: {err[:200]}")
             time.sleep(2)
@@ -303,7 +323,7 @@ def classify_policy(text, ai_disclosed_merged):
 def fetch_policy_text(gh, repo):
     parts = []
     for f in POLICY_FILES:
-        data = gh.get(f"repos/{repo}/contents/{f}")
+        data = gh.get(f"repos/{repo}/contents/{f}", slow=True)
         if isinstance(data, dict) and data.get("content"):
             try:
                 parts.append(base64.b64decode(data["content"]).decode("utf-8", "replace"))
@@ -466,6 +486,35 @@ def render(report, a):
     return "\n".join(lines) + "\n"
 
 
+# ---------------------------------------------------------------- repo lists
+
+WORKBENCH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WATCHLIST = os.path.join(WORKBENCH, "discover", "watchlist.txt")
+SKIPLIST = os.path.join(WORKBENCH, "discover", "skip.txt")
+
+
+def read_list(path):
+    """Entries of a list file, one per line, a '#' at the start or after a space starting a comment:
+    {entry: reason}. A '#' inside an entry (owner/repo#12) is part of it."""
+    entries = {}
+    if not path or not os.path.isfile(path):
+        return entries
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            match = re.search(r"(^|\s)#", line)
+            entry, reason = (line[:match.start()], line[match.end():]) if match else (line, "")
+            entry = entry.strip()
+            if entry:
+                entries[entry.lower()] = reason.strip()
+    return entries
+
+
+def skipped_issue(skip, repo, number):
+    """The skip reason for the issue or its repo, or None."""
+    reason = skip.get(f"{repo}#{number}".lower())
+    return reason if reason is not None else skip.get(repo.lower())
+
+
 # ---------------------------------------------------------------- main
 
 def main(argv=None):
@@ -478,6 +527,10 @@ def main(argv=None):
                    help="keep backend, server, CLI and infra projects; skip UI-only libraries and extensions")
     p.add_argument("--topic", action="append", default=[], help="repo topic to require, repeatable (e.g. self-hosted)")
     p.add_argument("--repos", default="", help="comma-separated owner/repo list or a file with one per line")
+    p.add_argument("--watchlist", action="store_true",
+                   help="check only the repos in discover/watchlist.txt (fast; use for routine searches)")
+    p.add_argument("--skip", default=SKIPLIST,
+                   help="file of owner/repo or owner/repo#N never to report, with '# reason' (default discover/skip.txt)")
     p.add_argument("--max-repos", type=int, default=400)
     p.add_argument("--window-days", type=int, default=60)
     p.add_argument("--min-authors", type=int, default=8)
@@ -496,38 +549,45 @@ def main(argv=None):
     p.add_argument("--out", help="write the Markdown report here (e.g. notes/discovery-YYYY-MM-DD.md)")
     p.add_argument("--json", help="write the raw results as JSON here")
     p.add_argument("--cache-dir", default=os.path.expanduser("~/.cache/oss-workbench/discover"))
-    p.add_argument("--cache-hours", type=float, default=12)
+    p.add_argument("--cache-hours", type=float, default=12, help="how long issue data is cached")
+    p.add_argument("--repo-cache-hours", type=float, default=168,
+                   help="how long repo details, merge history and policy files are cached")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("-v", "--verbose", action="store_true")
     a = p.parse_args(argv)
 
-    gh = GitHub(a.cache_dir, a.cache_hours, a.verbose)
+    gh = GitHub(a.cache_dir, a.cache_hours, a.verbose, a.repo_cache_hours)
+    gh.log(f"cache: removed {gh.prune()} expired files")
     now = dt.datetime.now(dt.timezone.utc)
+    skip = read_list(a.skip)
+    if a.watchlist:
+        a.repos = WATCHLIST
 
     repos = {}
     if a.repos:
-        names = open(a.repos).read().split() if os.path.isfile(a.repos) else a.repos.split(",")
+        names = list(read_list(a.repos)) if os.path.isfile(a.repos) else a.repos.split(",")
         for n in filter(None, (x.strip() for x in names)):
-            info = gh.get(f"repos/{n}") or {}
+            info = gh.get(f"repos/{n}", slow=True) or {}
             repos[n] = {"stars": info.get("stargazers_count", 0), "language": info.get("language") or "",
                         "description": (info.get("description") or "")[:100]}
     else:
         gh.log("stage 1: searching repos")
         repos = search_repos(gh, a.lang, a.min_stars, a.max_stars, a.pushed_days, a.topic, a.backend)
-    names = sorted(repos, key=lambda n: -repos[n]["stars"])[:a.max_repos]
+    skipped = {n: skip[n.lower()] for n in repos if n.lower() in skip}
+    names = sorted((n for n in repos if n not in skipped), key=lambda n: -repos[n]["stars"])[:a.max_repos]
     gh.log(f"stage 2: merge health for {len(names)} repos")
 
     def health_for(n):
         prs = []
         for page in (1, 2):
             batch = gh.get(f"repos/{n}/pulls", {"state": "closed", "sort": "updated", "direction": "desc",
-                                               "per_page": 100, "page": page}) or []
+                                               "per_page": 100, "page": page}, slow=True) or []
             prs += batch
             if len(batch) < 100:
                 break
         return n, merge_health(prs, a.window_days, now)
 
-    healthy, dropped = {}, {}
+    healthy, dropped = {}, {n: "skip list: " + (r or "listed") for n, r in skipped.items()}
     with concurrent.futures.ThreadPoolExecutor(a.workers) as ex:
         for n, h in ex.map(health_for, names):
             reasons = health_ok(h, a)
@@ -550,7 +610,7 @@ def main(argv=None):
     issues = []
     with concurrent.futures.ThreadPoolExecutor(max(1, a.workers // 2)) as ex:
         for res in ex.map(lambda n: scan_issues(gh, n, eligible[n]["health"], a, now), eligible):
-            issues += res
+            issues += [i for i in res if skipped_issue(skip, i["repo"], i["number"]) is None]
 
     report = {"searched": len(names), "healthy": healthy, "eligible": eligible, "dropped": dropped, "issues": issues,
               "calls": gh.calls}

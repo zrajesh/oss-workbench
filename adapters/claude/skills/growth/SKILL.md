@@ -9,12 +9,15 @@ Follow `POLICIES.md` P12 and `growth/README.md`.
 
 ## Next issue
 
-1. Read `growth/PROGRESS.md` (current level, skill gaps) and `growth/ROADMAP.md` (what the level trains).
-2. Run `scripts/discover.py --backend --skill <tag> [--skill <tag>]` for the gap skills (features only
-   unless the owner asks for bugs). Reuse the cache; add `--require-approval` when the list is long.
+1. Read `growth/PROGRESS.md` and `growth/ROADMAP.md` for the current level. Don't pick by skill gap
+   (POLICIES.md P12): they fill as contributions accumulate.
+2. Run `scripts/discover.py --watchlist --backend` first (seconds). Run a full search
+   (`scripts/discover.py --backend`) only when the watchlist has nothing good, or about once a month to
+   add repos to `discover/watchlist.txt`. Features only unless the owner asks for bugs; add
+   `--require-approval` when the list is long. Add rejected repos or issues to `discover/skip.txt`.
 3. Vet the top hits like `workflows/evaluate-issue.md` (body and form claims, size, linked PRs).
 4. Present 2-3 candidates: what it is, the skills it trains, size, repo merge speed, maintainer signal,
-   and why it fits now. The owner picks; then hand over to the `contribute` skill.
+   and why it's a good pick. The owner picks; then hand over to the `contribute` skill.
 
 ## Lesson
 

@@ -64,6 +64,7 @@ oss-workbench/
 ├── contributions/<owner>__<repo>/
 │   ├── CONTEXT.md                # that repo's conventions, commands, maintainers, freshness
 │   └── <issue-number>.md         # one log per issue/PR
+├── discover/                     # watchlist.txt (repos that passed every check), skip.txt (ruled out)
 ├── growth/                       # backend growth roadmap, progress, and a lesson per contribution (P12)
 ├── notes/                        # dated session write-ups and engineering learnings
 ├── build/                        # the workbench v2 build brief, plan and progress
@@ -90,6 +91,7 @@ trusting old notes.
   branding guards (POLICIES.md P9).
 - `scripts/discover.py`: finds repos that merge outsiders often and fast, checks their policies, and ranks
   free issues with maintainer approval (`--help`; [workflows/discover-issues.md](workflows/discover-issues.md)).
+  `--watchlist` checks only `discover/watchlist.txt`; entries in `discover/skip.txt` are never reported.
 - `scripts/validate-workbench.sh`: self-check (files, skills wiring, settings, syntax, links,
   references, privacy scan, tests). Run it before pushing changes to the workbench.
 - `scripts/validate-environment.sh`: checks this machine has bash, git, python3, gh and an identity.

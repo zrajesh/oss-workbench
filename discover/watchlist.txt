@@ -1,0 +1,8 @@
+# Repos that already passed every check: they merge outside PRs quickly, are a reasonable size and have
+# no AI-disclosure rule that conflicts with POLICIES.md P1. `scripts/discover.py --watchlist` searches
+# only these. Add a repo after a full search and evaluation; remove it when it stops merging.
+# One owner/repo per line, with '# why' after it.
+dagucloud/dagu            # Healthy 2026-12-19: outside PRs merged in 1-8h, 27 outside authors in 60 days
+miniflux/v2               # Healthy 2026-12-12: maintainer reviews outside feature PRs
+henrygd/beszel            # Healthy 2026-12-05: outside feature PRs merged in 1-9 days, #2986 merged
+usememos/memos            # Healthy 2026-12-05: 59 merged PRs in 30 days, #6725 merged

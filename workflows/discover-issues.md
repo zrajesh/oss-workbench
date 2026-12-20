@@ -26,12 +26,21 @@ CONTRIBUTING / AGENTS.md / PR templates, and scans open issues for maintainer ap
 form answers and comments), blocking labels and linked PRs.
 
 ```bash
+scripts/discover.py --watchlist                       # only discover/watchlist.txt: start here, seconds
 scripts/discover.py                                   # Go/TypeScript/JavaScript, 1k-30k stars
 scripts/discover.py --lang go --require-approval      # only issues a maintainer said yes to
 scripts/discover.py --backend                         # backend, server, CLI and infra projects only
 scripts/discover.py --repos usememos/memos,henrygd/beszel --kind any
 scripts/discover.py --out notes/discovery-$(date +%F).md
 ```
+
+Start with `--watchlist`: it checks only repos that already passed every check, so it takes seconds.
+Run a full search when the watchlist has nothing good, or about once a month, and add repos that pass
+evaluation to `discover/watchlist.txt`. When a repo or issue is ruled out (AI disclosure rule, too big,
+claimed, owner's choice), add it to `discover/skip.txt` with the reason and date; the script never
+reports it again. Run one search with several languages (`--lang go,python`) rather than parallel
+runs, which share the search rate limit. Issue data is cached for 12 hours, repo details, merge history
+and policy files for 7 days (missing files included), and expired cache files are deleted on each run.
 
 Merge health is measured over `--window-days` (60) of closed PRs: merges per week and distinct merge
 days (how often the maintainer merges), days since the last merge, distinct outside authors with code

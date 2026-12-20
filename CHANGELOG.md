@@ -2,6 +2,15 @@
 
 Notable changes to the workbench itself. Contribution history lives in `contributions/`, not here.
 
+## v2.6 (2026-12-20)
+
+- **Faster, better discovery.** `discover.py --watchlist` checks only `discover/watchlist.txt`, repos
+  that already passed every check (a warm run makes no API calls). `discover/skip.txt` lists repos and
+  issues ruled out, with reasons, and the script never reports them. Repo details, merge history and
+  policy files are cached for 7 days (`--repo-cache-hours`), issues for 12 hours; "not found" answers
+  are cached too, and expired cache files are deleted on each run.
+- **Picks are not filtered by skill gap** (POLICIES.md P12, owner's decision).
+
 ## v2.5 (2026-12-12)
 
 - **Growth loop (POLICIES.md P12).** `growth/ROADMAP.md` (six levels from first features to design and
