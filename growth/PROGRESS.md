@@ -1,6 +1,6 @@
 # Growth progress
 
-Current level: **Level 1 complete** (3 merged: memos #6725, Beszel #2986, ntfy #2255 on 2026-12-20); working at Level 2-3.
+Current level: **Level 1 complete** (4 merged: memos #6725, Beszel #2986, ntfy #2255, Dagu #5285 on 2026-12-20); working at Level 2-3.
 Next target skills: [data] [migration] (Level 3 via flexprice #2831), then [async] [reliability].
 
 Updated by the growth loop (POLICIES.md P12) when a contribution is picked, opened and merged.
@@ -16,7 +16,7 @@ Updated by the growth loop (POLICIES.md P12) when a contribution is picked, open
 | 2026-12-12 | flexprice #2831: p95/p99 percentile aggregation | 3 | [data] | claimed | - |
 | 2026-12-12 | hi-harness #296: output token limit for Codex custom models | 2 | [config] [api] | stopped: built by another contributor (#364) | - |
 | 2026-12-12 | Miniflux #4583: per-feed limit on stored entries | 3 | [data] [migration] [api] | open, PR #4783 | [lesson](lessons/miniflux-4583.md) |
-| 2026-12-19 | Dagu #5181: fail_on for steps | 2 | [config] [reliability] | open, PR #5285 | [lesson](lessons/dagu-5181.md) |
+| 2026-12-19 | Dagu #5181: fail_on for steps | 2 | [config] [reliability] | merged #5285 (2026-12-20, maintainer added commits) | [lesson](lessons/dagu-5181.md) |
 
 ## Skill coverage
 
