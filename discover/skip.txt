@@ -6,3 +6,5 @@ flexprice/flexprice            # 2026-12-19: owner skipped it; no maintainer ans
 bluesky-social/social-app      # 2026-12: large repo, outside merges mostly staff
 knadh/listmonk                 # not a target for code contributions (contributions/knadh__listmonk/CONTEXT.md)
 hi-harness/hi-harness#296      # 2026-12-17: built by another contributor (#364)
+rommapp/romm                   # 2026-12-26: mandatory AI disclosure in PRs and a vouch for pre-AI developers (P1)
+elie222/rakazo                 # 2026-12-26: 1 of 15 outside PRs merged; owner merges his own work
