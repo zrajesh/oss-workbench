@@ -19,6 +19,7 @@ Updated by the growth loop (POLICIES.md P12) when a contribution is picked, open
 | 2026-12-19 | Dagu #5181: fail_on for steps | 2 | [config] [reliability] | merged #5285 (2026-12-20, maintainer added commits) | [lesson](lessons/dagu-5181.md) |
 | 2026-12-26 | Dagu #3274: output_schema on declared outputs | 2-3 | [data] [config] [design] | waiting for maintainer design answer | - |
 | 2026-12-26 | openship #1347: audit rows for refused token API calls | 2-3 | [auth] [security] [testing] | draft PR #2240, waiting for approach agreement | [lesson](lessons/openship-1347.md) |
+| 2026-12-26 | JuiceFS #7983: encrypt a block once before upload retries | 2-3 | [reliability] [security] [testing] | open, PR #8137 | [lesson](lessons/juicefs-7983.md) |
 
 ## Skill coverage
 
