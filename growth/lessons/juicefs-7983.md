@@ -65,9 +65,19 @@ consistency on object stores.
 - *Metrics changed?* The byte metric and bandwidth limiter now count ciphertext (what's actually sent).
 - *What about the writeback re-entry?* Left out on purpose; offered as a follow-up.
 
+## Review round 1 (Copilot)
+
+Two real regressions it caught, both "the old code had a property I silently dropped":
+the old `encrypted.Put` ran inside the retry loop, so a failed encryption was retried, and it copied
+the input before encrypting. Lesson: when you move work out of a loop or a wrapper, list what that
+place gave you for free (retries, copies, ordering) and keep each one or say why not.
+It also suggested a design (marker reader) that would have been worse: a wrapper that swaps the
+reader would cause silent double encryption. A reviewer's fix is a claim to check too.
+
 ## Explain it back
 
 1. Why did retries produce different objects before this change?
 2. How can two different PUTs to one key cause `verify checksum failed`?
 3. Why is the raw storage resolved per attempt and not once?
 4. When does `As` fail to find the encryption layer, and what happens then?
+5. Why does encryption now run inside the retry loop?
