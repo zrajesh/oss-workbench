@@ -17,7 +17,7 @@ Updated by the growth loop (POLICIES.md P12) when a contribution is picked, open
 | 2026-12-12 | hi-harness #296: output token limit for Codex custom models | 2 | [config] [api] | stopped: built by another contributor (#364) | - |
 | 2026-12-12 | Miniflux #4583: per-feed limit on stored entries | 3 | [data] [migration] [api] | open, PR #4783 | [lesson](lessons/miniflux-4583.md) |
 | 2026-12-19 | Dagu #5181: fail_on for steps | 2 | [config] [reliability] | merged #5285 (2026-12-20, maintainer added commits) | [lesson](lessons/dagu-5181.md) |
-| 2026-12-26 | Dagu #3274: output_schema on declared outputs | 2-3 | [data] [config] [design] | open, PR #5804 | [lesson](lessons/dagu-3274.md) |
+| 2026-12-26 | Dagu #3274: output_schema on declared outputs | 2-3 | [data] [config] [design] | merged #5804 (2026-12-28) | [lesson](lessons/dagu-3274.md) |
 | 2026-12-26 | openship #1347: audit rows for refused token API calls | 2-3 | [auth] [security] [testing] | PR #2240 ready for review (maintainer added commits) | [lesson](lessons/openship-1347.md) |
 | 2026-12-26 | JuiceFS #7983: encrypt a block once before upload retries | 2-3 | [reliability] [security] [testing] | open, PR #8137 | [lesson](lessons/juicefs-7983.md) |
 

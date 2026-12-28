@@ -60,4 +60,4 @@ make fmt                                        # runs golangci-lint --fix on ./
 | Issue | PR | Status |
 |---|---|---|
 | #5181 fail_on | #5285 | merged 2026-12-20 |
-| #3274 output_schema on outputs | #5804 | open 2026-12-27, waiting for review |
+| #3274 output_schema on outputs | #5804 | merged 2026-12-28 |
