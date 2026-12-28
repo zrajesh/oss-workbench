@@ -55,6 +55,16 @@ make fmt                                        # runs golangci-lint --fix on ./
 - Response time: outside PRs merged 1-8h in December 2026.
 - CI: light checks on every push; `full-ci` label added by maintainers after review.
 
+## Review notes (2026-12-28, #5804)
+
+- CodeRabbit reviews the first push only; later pushes show "skipped", and it answers only thread
+  replies. cubic hit its monthly limit.
+- Labels: `review:waiting-on-maintainer` / `waiting-on-author` / `ready-to-merge` track whose turn it
+  is (removed automatically when the branch conflicted). `perf:*` labels ask for a costed Performance section.
+- Windows and E2E jobs are skipped until `full-ci`; the maintainer merged without it.
+- Module is `github.com/dagucloud/dagu/v3` since #5818.
+- Merge time: design agreed 2026-12-27, PR opened same day, merged 2026-12-28 unchanged.
+
 ## Contributions
 
 | Issue | PR | Status |
