@@ -220,6 +220,22 @@ class ListsAndCache(unittest.TestCase):
         self.assertTrue(os.path.exists(fresh))
         self.assertFalse(os.path.exists(old))
 
+    def test_prune_ignores_file_removed_by_another_run(self):
+        gh = d.GitHub(self.dir, cache_hours=12, repo_cache_hours=168)
+        gone = mock.Mock(path=os.path.join(self.dir, "gone.json"), **{"stat.side_effect": FileNotFoundError})
+        gone.name = "gone.json"
+        with mock.patch.object(d.os, "scandir", return_value=[gone]):
+            self.assertEqual(gh.prune(), 0)
+
+    def test_stuck_gh_call_is_retried(self):
+        gh = d.GitHub(self.dir, cache_hours=12, repo_cache_hours=168)
+        ok = mock.Mock(returncode=0, stdout="[1]", stderr="")
+        stuck = d.subprocess.TimeoutExpired("gh", d.GH_TIMEOUT)
+        with mock.patch.object(d.subprocess, "run", side_effect=[stuck, ok]) as run:
+            self.assertEqual(gh.get("repos/a/b/pulls"), [1])
+        self.assertEqual(run.call_count, 2)
+        self.assertEqual(run.call_args.kwargs["timeout"], d.GH_TIMEOUT)
+
     def test_shipped_lists_parse(self):
         for path in (d.WATCHLIST, d.SKIPLIST):
             entries = d.read_list(path)

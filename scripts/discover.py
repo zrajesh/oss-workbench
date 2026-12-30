@@ -40,6 +40,7 @@ import subprocess
 import sys
 import time
 
+GH_TIMEOUT = 60  # seconds; a stuck gh call otherwise stalls the whole run
 BOT_RE = re.compile(r"\[bot\]$|^(dependabot|renovate|github-actions|crowdin-bot|weblate)", re.I)
 NON_CODE_TITLE_RE = re.compile(
     r"^\s*(docs?|i18n|l10n|chore|ci|build|translation|translations|deps?)\b[(:!\s]"
@@ -149,9 +150,12 @@ class GitHub:
         now = now or time.time()
         removed = 0
         for entry in os.scandir(self.cache_dir):
-            if entry.name.endswith(".json") and now - entry.stat().st_mtime >= max(self.ttl, self.repo_ttl):
-                os.remove(entry.path)
-                removed += 1
+            try:
+                if entry.name.endswith(".json") and now - entry.stat().st_mtime >= max(self.ttl, self.repo_ttl):
+                    os.remove(entry.path)
+                    removed += 1
+            except FileNotFoundError:
+                pass  # another run pruned it first
         return removed
 
     def get(self, path, params=None, search=False, slow=False):
@@ -169,7 +173,11 @@ class GitHub:
             if search:
                 time.sleep(2.2)  # search API: 30 requests a minute
             self.calls += 1
-            res = subprocess.run(args, capture_output=True, text=True)
+            try:
+                res = subprocess.run(args, capture_output=True, text=True, timeout=GH_TIMEOUT)
+            except subprocess.TimeoutExpired:
+                self.log(f"gh api {path} timed out after {GH_TIMEOUT}s")
+                continue
             if res.returncode == 0:
                 data = json.loads(res.stdout or "null")
                 if cache_file:
