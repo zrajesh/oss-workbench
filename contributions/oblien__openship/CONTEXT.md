@@ -51,4 +51,4 @@ bunx prettier --check <files>                      # route-permission.ts already
 
 | Issue | PR | Status |
 |---|---|---|
-| #1347 audit rows for refused token calls | #2240 (draft) | waiting for approach agreement |
+| #1347 audit rows for refused token calls | #2240 | merged 2027-01-01 (maintainer added 3 commits) |
