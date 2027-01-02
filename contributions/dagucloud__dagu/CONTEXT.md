@@ -71,3 +71,4 @@ make fmt                                        # runs golangci-lint --fix on ./
 |---|---|---|
 | #5181 fail_on | #5285 | merged 2026-12-20 |
 | #3274 output_schema on outputs | #5804 | merged 2026-12-28 |
+| #4452 shared SSE topic fetch | #6088 | open 2027-01-02 |
